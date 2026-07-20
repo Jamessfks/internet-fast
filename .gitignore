@@ -1,0 +1,13 @@
+# Built launcher app (users build it with build.sh)
+Internet Fast.app/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Daemon runtime artifacts (only exist once installed)
+*.log
+state.json
