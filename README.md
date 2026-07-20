@@ -1,5 +1,7 @@
 # Internet Fast 🧘
 
+**🌐 Landing page: https://jamessfks.github.io/internet-fast/**
+
 A minimalist macOS app that **bans the entire computer's internet** for a set
 time (default 24 hours) to help break screen-time habits. The interface is a
 tiny localhost website that shows the time remaining.
@@ -62,10 +64,9 @@ Reopen the page anytime at **http://localhost:8765**.
 
 ## Uninstall
 
-Only works when no fast is active (so it can't be an escape hatch):
+Only works when no fast is active (so it can't be used as an escape hatch):
 
 ```sh
-sudo "/Library/Application Support/InternetFast/"  # not needed; use the bundled script:
 sudo sh "Internet Fast.app/Contents/Resources/uninstall.sh"
 ```
 
