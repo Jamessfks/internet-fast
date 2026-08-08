@@ -1,0 +1,122 @@
+{
+  "product": "Ember",
+  "updated": "2026-08-08T09:57:09.147448+00:00",
+  "round": 1,
+  "phase": "Round 1 \u2014 checkpointed, 4/6 built, critics running",
+  "bar": [
+    {
+      "name": "Opal",
+      "url": "https://opalapp.com",
+      "for": "visual craft"
+    },
+    {
+      "name": "Duolingo",
+      "url": "https://www.duolingo.com",
+      "for": "streak mechanic + course rail"
+    }
+  ],
+  "pieces": [
+    {
+      "id": "streak",
+      "name": "Streak counter (hero)",
+      "status": "critiqued",
+      "round": 1,
+      "verdict": "",
+      "gap": "Self-reported: flame is one silhouette reused at 3 scales \u2014 tongues wobble but never change shape."
+    },
+    {
+      "id": "picker",
+      "name": "Multi-habit picker rail",
+      "status": "built",
+      "round": 1,
+      "verdict": "",
+      "gap": "Self-reported: heat gauge resolution is coarse mid-range \u2014 7d vs 30d differ by only a few pixels of fill."
+    },
+    {
+      "id": "milestones",
+      "name": "Milestones + calendar",
+      "status": "built",
+      "round": 1,
+      "verdict": "",
+      "gap": "Self-reported: heatmap warmth budget \u2014 a long streak saturates every cell and out-shouts the milestone gems (hierarchy inversion)."
+    },
+    {
+      "id": "relapse",
+      "name": "Relapse + reset flow",
+      "status": "building",
+      "round": 1,
+      "verdict": "",
+      "gap": ""
+    },
+    {
+      "id": "lock",
+      "name": "Commitment lock (scramble)",
+      "status": "building",
+      "round": 1,
+      "verdict": "",
+      "gap": ""
+    },
+    {
+      "id": "onboarding",
+      "name": "Onboarding / first run",
+      "status": "critiqued",
+      "round": 1,
+      "verdict": "",
+      "gap": "Self-reported: per-habit start dates buried two disclosures deep \u2014 but different quit-dates is the NORMAL case for multi-habit."
+    },
+    {
+      "id": "craft",
+      "name": "Visual system + motion",
+      "status": "building",
+      "round": 1,
+      "verdict": "",
+      "gap": ""
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile / responsive",
+      "status": "building",
+      "round": 1,
+      "verdict": "",
+      "gap": ""
+    }
+  ],
+  "log": [
+    {
+      "t": "00:00",
+      "msg": "Bar captured: Opal (cinematic black, huge tight type, glass nav, odometer counters) + Duolingo (course rail, streak flame)."
+    },
+    {
+      "t": "01:00",
+      "msg": "Foundation landed: tokens.css design system, store.js data layer (multi-habit + ported scramble lock), app shell."
+    },
+    {
+      "t": "01:05",
+      "msg": "Fanned out 6 builders in parallel: streak hero, habit rail, milestones, lock, relapse+celebrate, onboarding."
+    },
+    {
+      "t": "01:35",
+      "msg": "Builder done \u2014 streak hero. Odometer verified pixel-exact (1320px strip / 132px cell), flame scales on a log curve, no overflow at 375px or 1280px."
+    },
+    {
+      "t": "01:52",
+      "msg": "Builder done \u2014 onboarding. Multi-select habit grid (Duolingo chips), honest live session ticker, future dates refused at 3 layers."
+    },
+    {
+      "t": "02:05",
+      "msg": "Builder done \u2014 habit rail. Pulled Duolingo's real rail geometry off the live page (gap 23px, label 15px/700/uppercase/0.8px) and rebuilt it in Opal's material."
+    },
+    {
+      "t": "02:08",
+      "msg": "Critics dispatched (fresh context, blind, binary pick): streak hero, onboarding, habit rail."
+    },
+    {
+      "t": "02:30",
+      "msg": "Builder done \u2014 milestones + calendar. 15-tier ladder (Spark\u2192Everburn); relapse days struck through, not red."
+    },
+    {
+      "t": "02:35",
+      "msg": "CHECKPOINT: RESUME.md written, work committed to local git. Safe to stop at any point."
+    }
+  ]
+}

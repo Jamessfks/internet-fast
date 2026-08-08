@@ -1,0 +1,290 @@
+/* Ember — the habit rail.
+   Duolingo's geometry (scrolling row, icon + uppercase label, chevrons at the
+   ends), Opal's finish (near-black glass, hairline borders, generous air, one
+   warm accent). Every colour here comes from tokens.css; the ember is the only
+   warm thing, and a habit's own tint never rises above the icon badge. */
+
+/* registered so the edge fades and the flame level can animate instead of jump */
+@property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --heat   { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+.picker-mount{ padding: 26px 0 6px; }
+.picker-mount[hidden]{ display: none; }
+
+.pk{
+  position: relative;
+  max-width: var(--shell);
+  margin: 0 auto;
+
+  /* --e-500 in channel form: the ember has to be usable at low alpha */
+  --pk-ember: 255,122,26;
+  /* the brand flame, cropped tight to its own path so it can be scaled freely */
+  --pk-flame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='9.4 3.8 13.2 18.5'%3E%3Cpath d='M16 4c1.6 4.8 6.4 6.2 6.4 11.7a6.4 6.4 0 1 1-12.8 0c0-2.6 1.3-4.1 2.4-5.4.3 1.2 1 2.1 1.9 2.6C13.2 10 14.2 6.6 16 4z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+/* ---------- the scroller ---------- */
+
+.pk-scroll{
+  --fade-l: 0px;
+  --fade-r: 0px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  /* matches the inline padding, so "snapped to the first chip" is scrollLeft 0 */
+  scroll-padding-inline: 22px;
+  padding: 12px 22px 20px;          /* room for the lifted chip and its glow */
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  /* chips dissolve at whichever end still has more to show */
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0, #000 var(--fade-l),
+      #000 calc(100% - var(--fade-r)), transparent 100%);
+          mask-image: linear-gradient(to right,
+      transparent 0, #000 var(--fade-l),
+      #000 calc(100% - var(--fade-r)), transparent 100%);
+  transition: --fade-l var(--d) var(--ease), --fade-r var(--d) var(--ease);
+}
+.pk-scroll::-webkit-scrollbar{ display: none; }
+/* snapping is suspended while the rail glides itself, then handed back */
+.pk-scroll.is-gliding{ scroll-snap-type: none; }
+
+.pk-rail{
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: max-content;               /* so the flex row can overflow, not squash */
+}
+
+/* ---------- a habit chip ---------- */
+
+.pk-chip{
+  --tint: 255,157,77;
+
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 60px;
+  padding: 10px 15px 10px 10px;
+  border-radius: var(--r-lg);
+  scroll-snap-align: start;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255,255,255,.02) inset;
+  transition:
+    background var(--d-fast) var(--ease),
+    border-color var(--d-fast) var(--ease),
+    box-shadow var(--d) var(--ease),
+    transform var(--d) var(--ease-back),
+    opacity var(--d-fast) var(--ease);
+}
+.pk-chip:hover{
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+.pk-chip:active{ transform: translateY(0) scale(.985); }
+/* tokens.css squares off :focus-visible corners — keep the chip's own shape */
+.pk-chip:focus-visible{ border-radius: var(--r-lg); }
+
+/* the emoji badge: the one place a habit's own colour is allowed to show */
+.pk-tile{
+  flex: none;
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  font-size: 19px; line-height: 1;
+  font-family: 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji', var(--sans);
+  background: rgba(var(--tint), .14);
+  box-shadow: inset 0 0 0 1px rgba(var(--tint), .28);
+  transition: background var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease);
+}
+
+.pk-body{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pk-name{
+  font-size: 11px; font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  line-height: 1.1;
+  max-width: 136px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--d-fast) var(--ease);
+}
+
+.pk-count{
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+  color: var(--ink-2);
+  transition: color var(--d-fast) var(--ease);
+}
+.pk-count b{ font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.pk-count i{ font-size: var(--t-xs); font-style: normal; font-weight: 500; color: var(--ink-3); }
+
+/* ---------- the heat gauge ---------- */
+/* One flame per chip, filled from the base. The fill level, the height and the
+   glow all ride --heat, so a year-long streak is unmistakably hotter than a
+   day-old one without anyone having to read the number. */
+
+.pk-heat{
+  --heat: 0;
+  flex: none;
+  align-self: center;
+  margin-left: 3px;
+  width:  calc(13px + var(--heat) * 4.6px);
+  height: calc(18.5px + var(--heat) * 6.5px);
+  -webkit-mask: var(--pk-flame) center / 100% 100% no-repeat;
+          mask: var(--pk-flame) center / 100% 100% no-repeat;
+  background: linear-gradient(to top,
+      var(--e-600) 0%,
+      var(--e-400) calc(9% + var(--heat) * 91%),
+      /* a short blend, so a half-lit flame reads as one flame and not two marks */
+      rgba(255,255,255,.17) calc(23% + var(--heat) * 91%),
+      rgba(255,255,255,.17) 100%);
+  opacity: .8;
+  filter: drop-shadow(0 0 calc(var(--heat) * 6px) rgba(var(--pk-ember), calc(var(--heat) * .55)));
+  transition: --heat var(--d-slow) var(--ease), opacity var(--d-fast) var(--ease),
+              width var(--d-slow) var(--ease), height var(--d-slow) var(--ease);
+}
+
+/* ---------- the selected habit ---------- */
+
+.pk-chip.is-on{
+  background:
+    linear-gradient(180deg, rgba(var(--pk-ember), .17), rgba(var(--pk-ember), .05)),
+    var(--bg-raise);
+  border-color: rgba(255,157,77,.44);
+  box-shadow:
+    0 16px 34px -14px rgba(var(--pk-ember), .6),
+    0 0 0 1px rgba(var(--pk-ember), .06),
+    inset 0 1px 0 rgba(255,255,255,.09);
+  transform: translateY(-3px);
+}
+.pk-chip.is-on:hover{ transform: translateY(-4px); }
+.pk-chip.is-on:active{ transform: translateY(-2px) scale(.99); }
+.pk-chip.is-on .pk-name{ color: var(--e-200); }
+.pk-chip.is-on .pk-count{ color: var(--e-50); }
+.pk-chip.is-on .pk-count i{ color: var(--e-200); opacity: .72; }
+.pk-chip.is-on .pk-tile{
+  background: rgba(var(--tint), .2);
+  box-shadow: inset 0 0 0 1px rgba(var(--tint), .4), 0 0 18px -6px rgba(var(--pk-ember), .5);
+}
+.pk-chip.is-on .pk-heat{ opacity: 1; }
+
+/* ---------- add habit ---------- */
+
+.pk-chip.pk-add{
+  gap: 10px;
+  padding: 10px 20px 10px 12px;
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-3);
+}
+.pk-add:hover{
+  background: rgba(var(--pk-ember), .06);
+  border-color: rgba(255,157,77,.5);
+  color: var(--e-200);
+}
+.pk-plus{
+  flex: none;
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: 18px; font-weight: 400; line-height: 1;
+  color: inherit;
+  transition: background var(--d-fast) var(--ease);
+}
+.pk-add:hover .pk-plus{ background: rgba(var(--pk-ember), .14); }
+.pk-addtext{ font-size: var(--t-sm); font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+
+/* ---------- chevrons ---------- */
+/* Floating glass, not inline columns: at 375px an inline chevron column would
+   eat a fifth of the rail. They only exist while there is somewhere to scroll,
+   and on touch they never appear at all — the finger is the better control. */
+
+.pk-arrow{
+  position: absolute;
+  top: calc(50% - 4px);
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  background: rgba(10,11,17,.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 22px -10px rgba(0,0,0,.9);
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease),
+              border-color var(--d-fast) var(--ease), transform var(--d-fast) var(--ease);
+}
+.pk-arrow:hover{
+  color: var(--e-200);
+  border-color: rgba(255,157,77,.45);
+  background: rgba(var(--pk-ember), .14);
+}
+.pk-arrow:active{ transform: translateY(-50%) scale(.92); }
+.pk-arrow:focus-visible{ border-radius: var(--r-pill); }
+.pk-arrow[hidden]{ display: none; }
+.pk-arrow--l{ left: 6px; }
+.pk-arrow--r{ right: 6px; }
+
+@media (hover: none){
+  .pk-arrow{ display: none; }
+}
+
+/* ---------- entrance ---------- */
+
+/* The rise uses `translate`, not `transform`, so it composes with the selected
+   chip's lift instead of fighting it — and the animation never has to be
+   redeclared when selection moves, which would replay it. */
+@keyframes pk-in{
+  from{ opacity: 0; translate: 0 10px; }
+  to  { opacity: 1; translate: 0 0; }
+}
+.pk-rail.is-first .pk-chip{
+  animation: pk-in .5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 560px){
+  .picker-mount{ padding: 18px 0 4px; }
+  .pk-scroll{ padding: 10px 14px 18px; scroll-padding-inline: 14px; }
+  .pk-rail{ gap: 8px; }
+  .pk-chip{ min-height: 56px; padding: 9px 13px 9px 9px; gap: 9px; border-radius: var(--r); }
+  .pk-chip:focus-visible{ border-radius: var(--r); }
+  .pk-tile{ width: 34px; height: 34px; font-size: 17px; }
+  .pk-name{ max-width: 118px; font-size: 10.5px; letter-spacing: .12em; }
+  .pk-count b{ font-size: 16px; }
+  .pk-chip.pk-add{ padding: 9px 16px 9px 10px; }
+  .pk-plus{ width: 28px; height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .pk-chip,
+  .pk-chip:hover,
+  .pk-chip.is-on,
+  .pk-chip.is-on:hover{ transform: none; }
+  .pk-chip.is-on{ box-shadow: 0 0 0 1px rgba(var(--pk-ember), .28), inset 0 1px 0 rgba(255,255,255,.09); }
+}

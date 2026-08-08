@@ -1,0 +1,531 @@
+/* Ember — milestones, calendar, history.
+   Opal's grammar: near-black plates, one huge tight headline, enormous negative
+   space, and exactly one warm thing on screen. Reached milestones are the only
+   objects allowed to glow; everything unearned stays cool and quiet so the glow
+   still means something. Warmth is derived from the ember ramp via color-mix, so
+   no colour here exists outside tokens.css. */
+
+.ms {
+  --cell-gap: 2.5px;
+  --gem-col: 54px;
+  padding: 84px 0 96px;
+}
+.milestones-mount { display: block; }
+
+/* ---------- section head ---------- */
+.ms .ms-head {
+  max-width: var(--shell);
+  margin: 0 auto 44px;
+  padding: 0 22px;
+}
+.ms .ms-head .label { margin-bottom: 14px; }
+.ms .ms-t {
+  font-size: var(--t-h2);
+  max-width: 15ch;
+  color: var(--ink);
+}
+
+/* ---------- layout ---------- */
+.ms .ms-grid {
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+.ms .ms-col { display: grid; gap: 44px; min-width: 0; }
+
+.ms .blk {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 26px 18px 24px;
+  min-width: 0;
+}
+.ms .blk-h { margin-bottom: 22px; }
+.ms .blk-h .label { margin-bottom: 9px; }
+.ms .blk-t {
+  font-size: var(--t-h3);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.ms .blk-s {
+  margin-top: 6px;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   1. THE LADDER
+   ============================================================ */
+.ms .ladder { list-style: none; }
+
+.ms .rung {
+  --gs: 42px;   /* gem size, so the spine knows where the stone starts and ends */
+  --pad: 9px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gem-col) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  padding: var(--pad) 0;
+}
+.ms .rung.is-next { --gs: 48px; }
+.ms .rung.is-far { --gs: 32px; --pad: 6px; }
+
+/* The spine — the road itself, drawn in two pieces per rung so it threads
+   exactly between one stone and the next. Warm behind ground you've covered,
+   fading to cold at the milestone you haven't reached yet. */
+.ms .rung::before, .ms .rung::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--gem-col) / 2 - 1px);
+  width: 2px;
+  background: var(--line-strong);
+}
+.ms .rung::before { top: 0; height: var(--pad); }
+.ms .rung::after { top: calc(var(--pad) + var(--gs)); bottom: 0; }
+.ms .rung:first-child::before, .ms .rung:last-child::after { display: none; }
+
+.ms .rung.is-lit::before, .ms .rung.is-lit::after {
+  background: color-mix(in srgb, var(--e-500) 58%, transparent);
+}
+.ms .rung.is-next::before {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--e-500) 58%, transparent), var(--line-strong));
+}
+
+/* --- the gem --- */
+.ms .gem {
+  position: relative;
+  width: var(--gs); height: var(--gs);
+  justify-self: center;
+  display: grid; place-items: center;
+  border-radius: 30%;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+}
+.ms .gem-n {
+  position: relative; z-index: 2;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -.03em;
+  color: var(--ink-3);
+}
+.ms .gem[data-len="3"] .gem-n { font-size: 12.5px; }
+.ms .gem[data-len="4"] .gem-n { font-size: 10.5px; }
+
+/* glassy top highlight, like light caught in a stone */
+.ms .gem::after {
+  content: '';
+  position: absolute; inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--e-50) 34%, transparent), transparent 62%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* reached — earned, and the only thing on the plate that glows */
+.ms .rung.is-lit .gem {
+  background: var(--ember-grad);
+  border-color: color-mix(in srgb, var(--e-200) 55%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--e-500) 34%, transparent),
+    0 5px 22px color-mix(in srgb, var(--e-500) 30%, transparent);
+}
+.ms .rung.is-lit .gem::after { opacity: 1; }
+.ms .rung.is-lit .gem-n { color: var(--bg); font-weight: 700; }
+
+/* the stone you lit most recently is still hot */
+.ms .rung.is-lit.is-latest .gem {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--e-400) 55%, transparent),
+    var(--ember-glow);
+}
+
+/* next — a ring of heat around a stone that hasn't caught yet */
+.ms .rung.is-next .gem {
+  background: var(--bg-raise);
+  border-color: color-mix(in srgb, var(--e-400) 62%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--e-500) 11%, transparent);
+}
+.ms .rung.is-next .gem-n { color: var(--e-200); }
+
+/* the halo behind the next gem, breathing */
+.ms .rung.is-next .gem::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--e-500) 26%, transparent), transparent 68%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ms .rung.is-next .gem::before { animation: ms-breathe 3.6s var(--ease) infinite; }
+}
+@keyframes ms-breathe {
+  0%, 100% { opacity: .55; transform: scale(.94); }
+  50%      { opacity: 1;   transform: scale(1.06); }
+}
+
+/* far — receding into the distance, but never hidden */
+.ms .rung.is-far .gem { background: var(--bg-raise); }
+.ms .rung.is-far .gem-n { font-size: 12px; }
+.ms .rung.is-far .gem[data-len="3"] .gem-n { font-size: 11px; }
+.ms .rung.is-far .gem[data-len="4"] .gem-n { font-size: 10px; letter-spacing: -.06em; }
+
+/* --- rung text --- */
+.ms .rung-body { display: grid; min-width: 0; }
+.ms .rung-name {
+  font-size: 15px; font-weight: 650;
+  letter-spacing: -.02em;
+  color: var(--ink-2);
+  line-height: 1.25;
+}
+.ms .rung-days {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  letter-spacing: .01em;
+}
+.ms .rung-line {
+  margin-top: 4px;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--ink-3);
+  max-width: 34ch;
+}
+.ms .rung.is-lit  .rung-name { color: var(--ink); }
+.ms .rung.is-next .rung-name { color: var(--e-200); font-size: 16.5px; }
+.ms .rung.is-next .rung-line { color: var(--ink-2); }
+.ms .rung.is-far  .rung-name { font-size: 13.5px; color: var(--ink-3); }
+.ms .rung.is-far  .rung-days { font-size: 11px; color: var(--ink-3); }
+
+.ms .rung-meta {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  gap: 1px;
+  padding-top: 2px;
+}
+.ms .rung-meta-n {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--ink-3);
+}
+.ms .rung-meta-s { font-size: 11px; color: var(--ink-3); }
+/* only the milestone you're actually walking toward gets heat */
+.ms .rung.is-next .rung-meta-n { color: var(--e-400); font-size: 14px; letter-spacing: -.02em; }
+.ms .rung.is-next .rung-meta-s { color: var(--ink-3); }
+
+/* --- progress toward the next one --- */
+.ms .rung-prog {
+  grid-column: 2 / -1;
+  margin-top: 9px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ms .rung-prog i {
+  display: block; height: 100%;
+  border-radius: inherit;
+  background: var(--ember-grad);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--e-500) 45%, transparent);
+}
+.ms .rung-prog-t {
+  grid-column: 2 / -1;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   2. THE CALENDAR
+   ============================================================ */
+.ms .heat-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.ms .heat-scroll::-webkit-scrollbar { height: 5px; }
+.ms .heat-scroll::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: var(--r-pill); }
+
+.ms .heat-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  row-gap: 5px;
+}
+.ms .heat-wd {
+  grid-column: 1; grid-row: 2;
+  list-style: none;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: var(--cell-gap);
+  align-items: center;
+  font-size: 10px;
+  color: var(--ink-3);
+  line-height: 1;
+}
+.ms .heat-mo {
+  grid-column: 2; grid-row: 1;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(26, minmax(7px, 1fr));
+  gap: var(--cell-gap);
+  font-size: 10px;
+  color: var(--ink-3);
+  line-height: 1;
+}
+.ms .hm-m { white-space: nowrap; justify-self: start; }
+.ms .hm-m.at-end { justify-self: end; }
+
+.ms .heat-grid {
+  grid-column: 2; grid-row: 2;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(26, minmax(7px, 1fr));
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: var(--cell-gap);
+}
+
+.ms .cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 2.5px;
+  background: var(--surface);
+  position: relative;
+}
+.ms .cell.is-empty { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.ms .cell.is-future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); opacity: .4; }
+
+/* Clean days bank heat the deeper into a run they sit — a bed of coals, not a
+   sheet of flame. Deliberately kept below the milestone gems: the calendar is
+   evidence, the gems are the reward, and only one of them gets to be the
+   brightest thing on the page. */
+.ms .cell.is-clean { background: var(--surface-2); }
+.ms .cell.is-clean.l1 { background: color-mix(in srgb, var(--e-700) 30%, var(--bg-raise)); }
+.ms .cell.is-clean.l2 { background: color-mix(in srgb, var(--e-600) 46%, var(--bg-raise)); }
+.ms .cell.is-clean.l3 { background: color-mix(in srgb, var(--e-500) 56%, var(--bg-raise)); }
+.ms .cell.is-clean.l4 { background: color-mix(in srgb, var(--e-400) 76%, var(--bg-raise)); }
+
+/* a day a streak ended: struck, not red. A mark in the record, not an error. */
+.ms .cell.is-relapse {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ms .cell.is-relapse::after {
+  content: '';
+  position: absolute; inset: 1px;
+  background: linear-gradient(135deg,
+    transparent calc(50% - .7px), var(--ink-3) calc(50% - .7px),
+    var(--ink-3) calc(50% + .7px), transparent calc(50% + .7px));
+  border-radius: inherit;
+}
+
+.ms .heat-key {
+  list-style: none;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.ms .heat-key-scale, .ms .heat-key-item { display: flex; align-items: center; gap: 5px; }
+.ms .heat-key .cell { width: 10px; height: 10px; flex: none; }
+
+/* ============================================================
+   3. THE RECORD
+   ============================================================ */
+/* best-ever gets the whole row until there's genuinely space for three across:
+   it is the number this section exists to defend. */
+.ms .stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ms .stat-hero { grid-column: 1 / -1; }
+.ms .stat {
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 16px 14px 14px;
+  min-width: 0;
+}
+.ms .stat-n {
+  font-size: 34px;
+  line-height: .9;
+  color: var(--ink);
+}
+.ms .stat-u {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+/* the number that can never fall — give it the flame */
+.ms .stat-hero {
+  border-color: color-mix(in srgb, var(--e-500) 30%, transparent);
+  background:
+    radial-gradient(120% 130% at 0% 0%,
+      color-mix(in srgb, var(--e-500) 13%, transparent), transparent 62%),
+    var(--bg-raise);
+}
+.ms .stat-hero .stat-n {
+  background: var(--ember-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ms .stat-hero .stat-u { color: var(--e-200); }
+
+.ms .stats-note {
+  font-size: var(--t-xs);
+  line-height: 1.6;
+  color: var(--ink-3);
+  border-left: 2px solid color-mix(in srgb, var(--e-500) 45%, transparent);
+  padding-left: 12px;
+  margin-bottom: 22px;
+  max-width: 46ch;
+}
+
+.ms .att-empty {
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin-bottom: 18px;
+  max-width: 52ch;
+}
+
+.ms .atts { list-style: none; display: grid; gap: 4px; }
+.ms .att {
+  padding: 13px 14px;
+  border-radius: var(--r);
+  border: 1px solid transparent;
+  background: var(--bg-raise);
+}
+.ms .att-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ms .att-len {
+  font-size: 16px; font-weight: 700;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.ms .att-n { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.ms .att-tag {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--e-400);
+  white-space: nowrap;
+}
+.ms .att-tag-quiet { color: var(--ink-3); }
+
+.ms .att-track {
+  display: block;
+  height: 3px;
+  margin: 10px 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ms .att-track i {
+  display: block; height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--e-500) 40%, var(--ink-4));
+}
+.ms .att-when { font-size: 11.5px; color: var(--ink-3); }
+.ms .att-note {
+  margin-top: 9px;
+  font-size: var(--t-xs);
+  line-height: 1.55;
+  color: var(--ink-2);
+  border-left: 1px solid var(--line-strong);
+  padding-left: 10px;
+}
+.ms .att-note-best { border-color: color-mix(in srgb, var(--e-500) 50%, transparent); color: var(--e-200); }
+
+.ms .att.is-live {
+  border-color: color-mix(in srgb, var(--e-500) 26%, transparent);
+  background:
+    radial-gradient(140% 160% at 100% 0%,
+      color-mix(in srgb, var(--e-500) 10%, transparent), transparent 60%),
+    var(--bg-raise);
+}
+.ms .att.is-live .att-track i {
+  background: var(--ember-grad);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--e-500) 40%, transparent);
+}
+.ms .att.is-best .att-track i { background: color-mix(in srgb, var(--e-500) 62%, var(--ink-4)); }
+
+.ms .att-more {
+  margin-top: 14px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px; font-weight: 600;
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.ms .att-more:hover { background: var(--surface-2); color: var(--ink); }
+.ms .att-more:focus-visible { outline: 2px solid var(--e-400); outline-offset: 3px; }
+
+/* ============================================================
+   wider viewports — the road runs down one side, the evidence the other
+   ============================================================ */
+@media (min-width: 600px) {
+  .ms { --cell-gap: 3px; --gem-col: 62px; }
+  .ms .blk { padding: 30px 26px 28px; }
+  .ms .heat-body { column-gap: 8px; }
+  .ms .heat-wd { font-size: 10.5px; }
+  .ms .stat-n { font-size: 40px; }
+  .ms .stats { gap: 12px; }
+  .ms .att { padding: 15px 18px; }
+}
+
+@media (min-width: 900px) {
+  .ms { padding: 104px 0 120px; }
+  .ms .ms-head { margin-bottom: 56px; }
+  .ms .ms-grid { grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 40px; }
+  .ms .ms-col { gap: 40px; }
+  /* --pad, never padding: the spine segments are measured from it */
+  .ms .rung { --pad: 8px; }
+  .ms .rung.is-far { --pad: 5px; }
+}
+
+@media (min-width: 1100px) {
+  .ms .ms-grid { gap: 56px; }
+  .ms .ms-col { gap: 48px; }
+  .ms .blk { padding: 34px 30px 30px; }
+  .ms .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .ms .stat-hero { grid-column: auto; }
+  .ms .stat-hero .stat-n { font-size: 48px; }
+}
+
+/* one column, no side-by-side ladder: give the hero stat the full row back */
+@media (min-width: 620px) and (max-width: 899px) {
+  .ms .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ms .stat-hero { grid-column: auto; }
+}

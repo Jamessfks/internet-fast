@@ -1,0 +1,381 @@
+/* ==========================================================================
+   Ember — the streak hero.
+
+   The page asks one question and answers it enormously: how many days have I
+   not done this? Everything below the number is support and must read that way.
+
+   Borrowed from Opal: a near-black stage, one huge tight-tracked figure, a
+   rolling odometer, glass pills, and far more negative space than feels safe.
+   Borrowed from Duolingo: the flame, the milestone, the fear of losing it.
+   The flame is the only warm thing here, so it is always the subject.
+
+   Every colour comes from tokens.css. Nothing is invented.
+   ========================================================================== */
+
+.streak-mount{
+  --dial: 156px;              /* diameter of the ember dial */
+  position: relative;
+  padding: 58px 0 74px;
+}
+@media (min-width: 600px){ .streak-mount{ --dial: 184px; padding: 92px 0 108px } }
+@media (min-width: 900px){ .streak-mount{ --dial: 208px; padding: 120px 0 136px } }
+
+.st{
+  --grow: 0;                  /* 0 → 1, set by JS from streak length */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* staggered entrance — the hero assembles itself, quietly */
+@keyframes em-rise{ from{ opacity:0; transform:translateY(18px) } to{ opacity:1; transform:none } }
+.st > *{ animation: em-rise .78s var(--ease-out) both }
+.st > *:nth-child(1){ animation-delay:.02s }
+.st > *:nth-child(2){ animation-delay:.06s }
+.st > *:nth-child(3){ animation-delay:.13s }
+.st > *:nth-child(4){ animation-delay:.19s }
+.st > *:nth-child(5){ animation-delay:.24s }
+.st > *:nth-child(6){ animation-delay:.30s }
+.st > *:nth-child(7){ animation-delay:.35s }
+.st > *:nth-child(8){ animation-delay:.40s }
+.st > *:nth-child(9){ animation-delay:.45s }
+
+/* ---------- eyebrow: what, and since when ---------- */
+.st-eyebrow{
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 8px;
+  font-size: var(--t-sm); font-weight: 500;
+  letter-spacing: -.01em; color: var(--ink-2);
+  margin-bottom: 26px;
+}
+.st-eyebrow-icon{ font-size: 16px; line-height: 1 }
+.st-eyebrow-sep{ color: var(--ink-4) }
+.st-eyebrow-since{ color: var(--ink-3) }
+
+/* ==========================================================================
+   The ember dial — flame inside a milestone ring
+   ========================================================================== */
+.st-dial{
+  position: relative;
+  width: var(--dial); height: var(--dial);
+  margin: 0 auto 30px;
+}
+
+/* the heat pooling behind everything */
+.st-aura{
+  position: absolute; left: 50%; top: 56%;
+  width: 165%; aspect-ratio: 1;
+  margin: 0; pointer-events: none;
+  background: radial-gradient(closest-side, var(--e-500), transparent 70%);
+  opacity: calc(.09 + var(--grow) * .21);
+  filter: blur(24px);
+  transition: opacity .9s var(--ease-out);
+  transform: translate(-50%, -50%);
+  animation: em-breathe 5.6s ease-in-out infinite alternate;
+}
+@keyframes em-breathe{
+  from{ transform: translate(-50%,-50%) scale(.93) }
+  to  { transform: translate(-50%,-50%) scale(1.07) }
+}
+
+/* ---------- milestone ring ---------- */
+.st-ring{
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  transform: rotate(-90deg);        /* dash starts at 12 o'clock */
+  overflow: visible;
+}
+.st-ring-track{ fill: none; stroke: var(--line); stroke-width: 2 }
+.st-ring-arc{
+  fill: none; stroke: url(#em-ring-g); stroke-width: 3.2; stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--p, 0) * 100);
+  transition: stroke-dashoffset 1.1s var(--ease-out);
+  filter: drop-shadow(0 0 5px var(--e-600));
+}
+.em-rg0{ stop-color: var(--e-600) }
+.em-rg1{ stop-color: var(--e-500) }
+.em-rg2{ stop-color: var(--e-200) }
+
+/* the burning head of the arc */
+.st-ring-head{
+  transform-box: view-box; transform-origin: 100px 100px;
+  transform: rotate(var(--deg, 0deg));
+  transition: transform 1.1s var(--ease-out);
+}
+.st-ring-head circle{ fill: var(--e-50); filter: drop-shadow(0 0 6px var(--e-500)) }
+
+/* ---------- the flame ---------- */
+.st-flame{
+  position: absolute; left: 50%; bottom: calc(var(--dial) * .16);
+  transform: translateX(-50%);
+  height: calc(var(--dial) * (.36 + .30 * var(--grow)));
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+  transition: height .9s var(--ease-out);
+}
+.fl{
+  display: block; width: 100%; height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 calc(5px + var(--grow) * 14px) var(--e-600));
+}
+
+/* Three nested tongues on separate clocks so they never sync. They are LIGHT,
+   not paint: screen blending means the overlaps add up, which is what turns a
+   flat orange leaf into something with a white-hot base and a dissolving tip. */
+.fl-outer, .fl-mid, .fl-core{
+  transform-box: view-box; transform-origin: 32px 90px;
+  mix-blend-mode: screen;
+}
+.fl-outer{ --s: 1;   transform: scale(1);        opacity: calc(.52 + var(--grow) * .30);
+           animation: em-flicker 3.7s ease-in-out infinite alternate }
+.fl-mid  { --s: .78; transform: scale(var(--s)); opacity: calc(.50 + var(--grow) * .38);
+           animation: em-flicker 2.9s ease-in-out infinite alternate; animation-delay: -.7s }
+.fl-core { --s: .52; transform: scale(var(--s)); opacity: calc(.20 + var(--grow) * .74);
+           animation: em-flicker 2.1s ease-in-out infinite alternate; animation-delay: -1.3s }
+
+/* Gradient stops live here rather than on the SVG so every colour stays a
+   token. Alpha falls off towards the tip: a flame does not end, it dissolves. */
+.em-f1a{ stop-color: var(--e-500); stop-opacity: 0 }
+.em-f1b{ stop-color: var(--e-500); stop-opacity: .5 }
+.em-f1c{ stop-color: var(--e-400); stop-opacity: .9 }
+
+.em-f2a{ stop-color: var(--e-400); stop-opacity: .06 }
+.em-f2b{ stop-color: var(--e-400); stop-opacity: .72 }
+.em-f2c{ stop-color: var(--e-200); stop-opacity: 1 }
+
+.em-f3a{ stop-color: var(--e-200); stop-opacity: .1 }
+.em-f3b{ stop-color: var(--e-50);  stop-opacity: .72 }
+.em-f3c{ stop-color: var(--e-50);  stop-opacity: 1 }
+
+.em-ca{ stop-color: var(--e-50);  stop-opacity: .9 }
+.em-cb{ stop-color: var(--e-400); stop-opacity: .45 }
+.em-cc{ stop-color: var(--e-500); stop-opacity: 0 }
+
+@keyframes em-flicker{
+  0%  { transform: scale(calc(var(--s) * .985), calc(var(--s) * .95))  skewX(1.2deg)  translateY(1px) }
+  34% { transform: scale(calc(var(--s) * 1.02), calc(var(--s) * 1.03)) skewX(-.9deg)  translateY(-1px) }
+  68% { transform: scale(calc(var(--s) * .965), calc(var(--s) * 1.07)) skewX(1.7deg)  translateY(0) }
+  100%{ transform: scale(calc(var(--s) * 1.03), calc(var(--s) * .975)) skewX(-1.5deg) translateY(1px) }
+}
+
+/* the coal — always lit, even on hour one */
+.fl-coal{
+  transform-box: view-box; transform-origin: 32px 88px;
+  mix-blend-mode: screen;
+  animation: em-coal 2.45s ease-in-out infinite alternate;
+}
+@keyframes em-coal{
+  from{ transform: scale(.9, .82); opacity: .75 }
+  to  { transform: scale(1.08, 1.14); opacity: 1 }
+}
+
+/* embers lifting off — earned, not given */
+.fl-spark{
+  fill: var(--e-200); opacity: 0;
+  transform-box: view-box; transform-origin: center;
+  animation: em-spark var(--sd, 5s) linear infinite;
+  animation-delay: var(--sdl, 0s);
+}
+@keyframes em-spark{
+  0%   { opacity: 0;   transform: translate(0, 8px) scale(.5) }
+  22%  { opacity: .9 }
+  62%  { opacity: .45 }
+  100% { opacity: 0;   transform: translate(var(--sx, 5px), -52px) scale(.2) }
+}
+.fl-spark.s1{ --sd: 4.6s; --sdl: -.4s; --sx: 6px }
+.fl-spark.s2{ --sd: 6.1s; --sdl: -2.6s; --sx: -7px }
+.fl-spark.s3{ --sd: 5.3s; --sdl: -4.1s; --sx: 3px }
+
+/* spark count is the reward for a longer streak */
+.st-dial[data-tier="0"] .fl-spark{ display: none }
+.st-dial[data-tier="1"] .fl-spark.s2,
+.st-dial[data-tier="1"] .fl-spark.s3{ display: none }
+.st-dial[data-tier="2"] .fl-spark.s3{ display: none }
+
+/* dormant: nothing to burn yet */
+.st-dial.is-dormant .fl{ opacity: .3; filter: none }
+.st-dial.is-dormant .st-aura{ opacity: .06 }
+.st-dial.is-dormant .st-ring-head{ display: none }
+
+/* ==========================================================================
+   The number. The single biggest thing on the page.
+   ========================================================================== */
+.st-count{ position: relative; isolation: isolate }
+.st-count::before{
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 128%; height: 190%;
+  background: radial-gradient(closest-side, var(--e-500), transparent 74%);
+  opacity: calc(.05 + var(--grow) * .11);
+  filter: blur(34px);
+  transition: opacity .9s var(--ease-out);
+}
+
+.od{
+  display: flex; justify-content: center; align-items: flex-start;
+  min-height: 1em;
+  font-size: var(--t-hero); font-weight: 900; line-height: 1;
+  letter-spacing: var(--track-tight);
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+  margin-right: var(--track-tight);   /* absorb the trailing letter-space */
+}
+.od-d{ display: block; height: 1em; overflow: hidden }
+.od-strip{
+  display: block; will-change: transform; backface-visibility: hidden;
+  transition: transform .72s var(--ease-out);
+}
+.od-g{ display: block; height: 1em; line-height: 1em; color: var(--ink) }
+
+/* lit from the flame above */
+@supports ((-webkit-background-clip: text) or (background-clip: text)){
+  .od-g{
+    background-image: linear-gradient(180deg, var(--ink) 0%, var(--ink) 54%, var(--e-200) 94%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+}
+
+.st-unit{
+  margin-top: 15px;
+  font-size: 11.5px; font-weight: 600;
+  letter-spacing: var(--track-label); text-transform: uppercase;
+  color: var(--ink-3);
+  max-width: 24ch;
+}
+
+/* ---------- the live remainder: proof the page is running ---------- */
+.st-clock{
+  margin-top: 20px;
+  display: inline-flex; align-items: baseline; gap: 1px;
+  padding: 9px 17px; border-radius: var(--r-pill);
+  font-family: var(--mono); font-size: 15px; font-weight: 500;
+  font-variant-numeric: tabular-nums; letter-spacing: .01em;
+  color: var(--ink-2);
+}
+.st-clock-plus{ color: var(--ink-4); margin-right: 5px; font-weight: 400 }
+.st-clock-c{ color: var(--ink-4); animation: em-pulse 2s ease-in-out infinite }
+@keyframes em-pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.3 } }
+
+/* ==========================================================================
+   Milestone + what a relapse would cost
+   ========================================================================== */
+.st-goal{ margin-top: 30px; max-width: 34ch }
+.st-goal-line{
+  font-size: var(--t-h3); font-weight: 600;
+  letter-spacing: -.02em; line-height: 1.35; color: var(--ink-2);
+}
+.st-goal-line b{ font-weight: 700; color: var(--e-400) }
+.st-goal-cost{
+  margin-top: 8px;
+  font-size: var(--t-sm); color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.st-goal-cost b{ font-weight: 600; color: var(--ink-2) }
+
+/* ==========================================================================
+   Actions — telling the truth must be as easy as making a promise
+   ========================================================================== */
+.st-actions{
+  margin-top: 30px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+  width: 100%; max-width: 420px;
+}
+.st-btn{ flex: 1 1 148px; min-width: 148px; padding: 15px 22px }
+.st-btn-lock[data-locked="1"]{
+  background: var(--surface-2); color: var(--ink-2);
+  border: 1px solid var(--line-strong); box-shadow: none;
+}
+.st-btn-lock[data-locked="1"]:hover{ filter: none; background: var(--surface-2) }
+.st-lock-dot{
+  display: none;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--e-400);
+  box-shadow: 0 0 8px var(--e-500);
+  animation: em-pulse 2.4s ease-in-out infinite;
+}
+.st-btn-lock[data-locked="1"] .st-lock-dot{ display: block }
+.st-note{
+  margin-top: 15px; max-width: 40ch;
+  font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5;
+}
+
+/* ==========================================================================
+   Quiet supporting stats — never in competition with the number
+   ========================================================================== */
+.st-stats{
+  margin-top: 38px; padding-top: 22px;
+  width: 100%; max-width: 480px;
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: center;
+}
+.st-stat{ position: relative; flex: 1 1 0; min-width: 0; padding: 0 8px }
+.st-stat + .st-stat::before{
+  content: ''; position: absolute; left: 0; top: 10%; bottom: 10%;
+  width: 1px; background: var(--line);
+}
+.st-stat dt{
+  font-size: 10px; font-weight: 600;
+  letter-spacing: var(--track-label); text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 7px;
+}
+.st-stat dd{
+  font-size: 17px; font-weight: 600; letter-spacing: -.02em;
+  color: var(--ink-2); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.st-live{
+  display: inline-block; margin-left: 6px;
+  font-size: 10px; font-weight: 600; letter-spacing: var(--track-label);
+  text-transform: uppercase; color: var(--e-400); vertical-align: 2px;
+}
+
+/* ==========================================================================
+   Empty state
+   ========================================================================== */
+.st-empty-h{ font-size: var(--t-h1); margin-top: 4px }
+.st-empty-p{
+  margin-top: 16px; max-width: 40ch;
+  font-size: var(--t-body); color: var(--ink-3); line-height: 1.6;
+}
+.st-empty .st-btn{ margin-top: 28px; flex: 0 0 auto }
+
+/* ==========================================================================
+   Width
+   ========================================================================== */
+@media (min-width: 600px){
+  .st-eyebrow{ margin-bottom: 32px; font-size: var(--t-body) }
+  .st-dial{ margin-bottom: 38px }
+  .st-unit{ margin-top: 19px; font-size: 12px; max-width: 44ch }
+  .st-clock{ margin-top: 24px; font-size: 16px; padding: 10px 20px }
+  .st-goal{ margin-top: 36px; max-width: 40ch }
+  .st-actions{ margin-top: 36px; max-width: 460px }
+  .st-stats{ margin-top: 46px; max-width: 560px }
+  .st-stat dd{ font-size: 19px }
+}
+@media (min-width: 900px){
+  .st-dial{ margin-bottom: 44px }
+  .st-goal{ margin-top: 42px }
+  .st-actions{ margin-top: 40px }
+  .st-stats{ margin-top: 56px; padding-top: 26px }
+}
+
+/* very narrow phones: stack the actions rather than crush them */
+@media (max-width: 359px){
+  .st-btn{ flex: 1 1 100% }
+  .st-stats{ flex-wrap: wrap; row-gap: 20px }
+  .st-stat{ flex: 1 1 45% }
+}
+
+/* ==========================================================================
+   Reduced motion — keep every value, drop every movement
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .st > *{ animation: none !important; opacity: 1 !important; transform: none !important }
+  .st-aura, .fl-outer, .fl-mid, .fl-core, .fl-coal,
+  .st-clock-c, .st-lock-dot{ animation: none !important }
+  .st-aura{ transform: translate(-50%, -50%) !important }
+  .fl-spark{ animation: none !important; opacity: 0 !important }
+  .od-strip, .st-ring-arc, .st-ring-head, .st-flame,
+  .st-aura, .st-count::before{ transition: none !important }
+}
