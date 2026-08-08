@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-08T09:57:09.147448+00:00",
+  "updated": "2026-08-08T10:00:52.902544+00:00",
   "round": 1,
-  "phase": "Round 1 \u2014 checkpointed, 4/6 built, critics running",
+  "phase": "Held for user \u2014 5/6 built, checkpointing as results land",
   "bar": [
     {
       "name": "Opal",
@@ -51,10 +51,10 @@
     {
       "id": "lock",
       "name": "Commitment lock (scramble)",
-      "status": "building",
+      "status": "built",
       "round": 1,
       "verdict": "",
-      "gap": ""
+      "gap": "OPEN PRODUCT CALL: showing 'until it changes' leaks the hidden threshold exactly (threshold = untilScramble + wrongTotal - 1), converting an unknown deterrent into a known budget."
     },
     {
       "id": "onboarding",
@@ -117,6 +117,10 @@
     {
       "t": "02:35",
       "msg": "CHECKPOINT: RESUME.md written, work committed to local git. Safe to stop at any point."
+    },
+    {
+      "t": "02:52",
+      "msg": "Builder done \u2014 commitment lock. 5 views, 7 real bugs found and fixed in verification. Flags that the honest counter leaks the hidden threshold."
     }
   ]
 }

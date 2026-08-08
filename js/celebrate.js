@@ -82,9 +82,14 @@ export function mountCelebrate(rootEl) {
 
   window.addEventListener('ember:milestone', onMilestone);
   window.addEventListener('ember:relapse-closed', () => flush());
-  /* A reset while a celebration is on screen makes it a lie — drop it. */
   store.subscribe(() => {
+    /* A reset while a celebration is on screen makes it a lie — drop it. */
     if (showing && store.streakDays(showing.habit) < showing.days) dismiss();
+    /* …and a reset re-arms that habit's milestones, so forget what it was shown. */
+    shownFor.forEach((days, id) => {
+      const h = store.getHabit ? store.getHabit(id) : null;
+      if (h && store.streakDays(h) < days) shownFor.delete(id);
+    });
   });
 }
 
@@ -93,7 +98,9 @@ function onMilestone(e) {
   if (!Number.isFinite(d) || d <= 0) return;
   const h = (e.detail && e.detail.habit) || store.active();
   if (!h) return;
-  if (d <= lastShown) return;                 // never replay something smaller
+  if (d <= (shownFor.get(h.id) || 0)) return;   // never replay something smaller
+  /* Two habits crossing milestones in the same window must not be merged. */
+  if (pendingHabit && pendingHabit.id !== h.id) { pending = []; capAt = 0; }
   pendingHabit = h;
   if (!pending.includes(d)) pending.push(d);
   schedule();
@@ -114,11 +121,16 @@ function flush() {
     waitId = setTimeout(flush, 500);
     return;
   }
-  const all = pending.slice().sort((a, b) => a - b);
-  const days = all[all.length - 1];
+  const habit = pendingHabit || store.active();
+  /* Only celebrate what is still true. If the streak was reset while we were
+     coalescing, the milestone no longer exists and showing it would be a lie. */
+  const have = habit ? store.streakDays(habit) : 0;
+  const all = pending.filter(d => d <= have).sort((a, b) => a - b);
   pending = []; capAt = 0; clearTimeout(waitId);
-  lastShown = days;
-  show(days, pendingHabit || store.active(), all.slice(0, -1));
+  if (!habit || !all.length) return;
+  const days = all[all.length - 1];
+  shownFor.set(habit.id, days);
+  show(days, habit, all.slice(0, -1));
 }
 
 /* ---------- the moment ---------- */
@@ -126,7 +138,8 @@ function show(days, habit, also) {
   if (!habit || !root) return;
   showing = { days, habit, also };
   engaged = false;
-  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const ae = document.activeElement;
+  opener = (ae instanceof HTMLElement && ae !== document.body) ? ae : null;
 
   const tier = tierFor(days);
   const line = LINES[days] || 'Days you did not break.';
@@ -174,12 +187,15 @@ function show(days, habit, also) {
 
   scrim.addEventListener('click', dismiss);
   scrim.addEventListener('keydown', onKeydown);
-  scrim.addEventListener('pointerenter', pause);
-  scrim.addEventListener('pointerleave', resume);
   scrim.addEventListener('focusin', engage);
+  /* hover pauses only over the content — the scrim is the whole viewport, and
+     the countdown should not stall just because a cursor exists */
+  const stage = scrim.querySelector('.cel-stage');
+  stage.addEventListener('pointerenter', pause);
+  stage.addEventListener('pointerleave', resume);
 
   const done = scrim.querySelector('.cel-done');
-  if (done) done.focus({ preventScroll: true });
+  if (done) { selfFocus = true; done.focus({ preventScroll: true }); selfFocus = false; }
 
   dismissLeft = DISMISS_MS;
   resume();
@@ -194,7 +210,7 @@ function dismiss() {
 
   if (el) {
     el.classList.add('is-out');
-    const gone = () => { if (root) root.innerHTML = ''; };
+    const gone = () => { if (root && !showing) root.innerHTML = ''; };
     if (reduced()) gone(); else setTimeout(gone, 260);
   }
   if (opener && document.contains(opener)) opener.focus();
@@ -219,7 +235,7 @@ function resume() {
 }
 /** Someone is actually using this — stop the clock for good. */
 function engage() {
-  if (!showing) return;
+  if (!showing || selfFocus) return;
   engaged = true;
   clearTimeout(dismissId); dismissId = null;
   if (scrim) scrim.classList.add('is-held');

@@ -534,7 +534,7 @@ function viewActive() {
         <p class="lk-ends mono"></p>
       </div>
 
-      <div class="lk-alert-slot"><div class="lk-alert" role="alert" aria-live="assertive"></div></div>
+      <div class="lk-alert" role="alert" aria-live="assertive"></div>
 
       <div class="lk-section">
         <p class="label">Or guess the number</p>

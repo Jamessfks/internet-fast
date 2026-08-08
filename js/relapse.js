@@ -83,10 +83,13 @@ function open(detail) {
   const h = (id && store.getHabit && store.getHabit(id)) || store.active();
   if (!h) return;
 
+  /* a draft belongs to the run it was written about, not to the next habit */
+  if (habit && habit.id !== h.id) noteDraft = '';
   habit = h;
   view = 'confirm';
   savedNote = '';
-  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const ae = document.activeElement;
+  opener = (ae instanceof HTMLElement && ae !== document.body) ? ae : null;
   lockScroll(true);
   render();
 }
@@ -353,8 +356,8 @@ function confirmReset() {
   if (!res || !res.ok) return;
   savedNote = note;
   noteDraft = '';
-  view = 'after';               // set before render so the store emit lands right
-  render();
+  view = 'after';
+  render();                     // the store's own emit already fired; this wins
   window.dispatchEvent(new CustomEvent('ember:relapsed', {
     detail: { habit, lostMs: res.lostMs, wasBest: !!res.wasBest, note },
   }));

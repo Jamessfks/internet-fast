@@ -312,7 +312,7 @@
 .lk-days i { font-style: normal; font-size: .48em; margin-left: 1px; opacity: .7; }
 
 /* ---------------------------------------------------------------- scramble alert */
-.lk-alert-slot:not(:has(.is-on)) { display: none; }
+/* display:none keeps it out of the flex flow entirely, gaps included */
 .lk-alert { display: none; }
 .lk-alert.is-on {
   display: grid;
