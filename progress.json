@@ -1,6 +1,6 @@
 {
   "product": "Ember",
-  "updated": "2026-08-08T10:14:13.446265+00:00",
+  "updated": "2026-08-08T10:14:50.208585+00:00",
   "round": 2,
   "phase": "Round 2 \u2014 hero rebuilding, 5 critics in flight",
   "bar": [
@@ -27,10 +27,10 @@
     {
       "id": "picker",
       "name": "Multi-habit picker rail",
-      "status": "built",
-      "round": 1,
-      "verdict": "",
-      "gap": "Self-reported: heat gauge resolution is coarse mid-range \u2014 7d vs 30d differ by only a few pixels of fill."
+      "status": "building",
+      "round": 2,
+      "verdict": "SPLIT \u2014 ours wins desktop, bar wins mobile",
+      "gap": "Flame restates the number instead of encoding RISK. A 3-day streak after a 400-day loss looks identical to a fresh 3-day streak. Drive heat off bestMs/history = fragile vs established."
     },
     {
       "id": "milestones",
@@ -149,6 +149,14 @@
     {
       "t": "03:43",
       "msg": "Critics dispatched for milestones, lock, relapse+celebration. Habit rail + onboarding critics still running from round 1."
+    },
+    {
+      "t": "03:58",
+      "msg": "CRITIC \u2014 habit rail: SPLIT. Ours wins desktop on information (Duolingo's rail shows no progress at all). Loses mobile: Duolingo DELETES the rail at 375px for a wrapped grid; ours shows 1.8 of 14 chips = 6.4 screens of dragging."
+    },
+    {
+      "t": "04:00",
+      "msg": "Rail sent back: encode risk not repetition, reflow to a grid under 640px, uniform pitch, stop selection opacity corrupting the gauge."
     }
   ]
 }
