@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-08T10:00:52.902544+00:00",
+  "updated": "2026-08-08T10:02:15.382132+00:00",
   "round": 1,
-  "phase": "Held for user \u2014 5/6 built, checkpointing as results land",
+  "phase": "Held for user \u2014 all 6 built, 3 critics still running",
   "bar": [
     {
       "name": "Opal",
@@ -43,10 +43,10 @@
     {
       "id": "relapse",
       "name": "Relapse + reset flow",
-      "status": "building",
+      "status": "built",
       "round": 1,
       "verdict": "",
-      "gap": ""
+      "gap": "Self-reported: at 375px the confirm view scrolls ~330px, so the sentence carrying the whole emotional argument sits below the fold."
     },
     {
       "id": "lock",
@@ -121,6 +121,14 @@
     {
       "t": "02:52",
       "msg": "Builder done \u2014 commitment lock. 5 views, 7 real bugs found and fixed in verification. Flags that the honest counter leaks the hidden threshold."
+    },
+    {
+      "t": "03:10",
+      "msg": "Builder done \u2014 relapse + celebrate. Refused to invent a fake 'half-step' option the store can't support. Coalesced a real bug: app.js pops 1 milestone/sec, so a long streak would have fired 15 takeovers on first load."
+    },
+    {
+      "t": "03:12",
+      "msg": "ALL 6 BUILDERS COMPLETE. Held at user request; 3 critics still in flight."
     }
   ]
 }

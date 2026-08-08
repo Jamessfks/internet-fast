@@ -38,7 +38,8 @@ function big(ms) {
   ms = Math.max(0, Math.round(ms));
   const d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / HOUR);
   const m = Math.floor(ms % HOUR / MIN), s = Math.floor(ms % MIN / 1000);
-  if (d >= 1) return { n: d, u: plural(d, 'day'),    extra: h || m ? `${h}h ${m}m` : '' };
+  if (d >= 1) return { n: d, u: plural(d, 'day'),
+                       extra: [h ? `${h}h` : '', m ? `${m}m` : ''].filter(Boolean).join(' ') };
   if (h >= 1) return { n: h, u: plural(h, 'hour'),   extra: m ? `${m}m` : '' };
   if (m >= 1) return { n: m, u: plural(m, 'minute'), extra: '' };
   return        { n: s, u: plural(s, 'second'), extra: '' };
