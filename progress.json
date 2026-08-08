@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-08T10:02:15.382132+00:00",
+  "updated": "2026-08-08T10:11:20.858835+00:00",
   "round": 1,
-  "phase": "Held for user \u2014 all 6 built, 3 critics still running",
+  "phase": "Held for user \u2014 round 1 critique: streak hero LOST to the bar",
   "bar": [
     {
       "name": "Opal",
@@ -21,8 +21,8 @@
       "name": "Streak counter (hero)",
       "status": "critiqued",
       "round": 1,
-      "verdict": "",
-      "gap": "Self-reported: flame is one silhouette reused at 3 scales \u2014 tongues wobble but never change shape."
+      "verdict": "BAR WINS (desktop + mobile)",
+      "gap": "The number is not the biggest thing on screen - the flame dial is (dial 156px vs number 56px at mobile = 2.8x the subject). Invert: number to clamp(120px,30vw,340px), demote dial to a glow BEHIND the number."
     },
     {
       "id": "picker",
@@ -129,6 +129,14 @@
     {
       "t": "03:12",
       "msg": "ALL 6 BUILDERS COMPLETE. Held at user request; 3 critics still in flight."
+    },
+    {
+      "t": "03:25",
+      "msg": "CRITIC \u2014 streak hero: BAR WINS both viewports. Opal's supporting headline fills 83% of mobile width; our hero number fills 17%. Ornament outranks subject at every breakpoint."
+    },
+    {
+      "t": "03:26",
+      "msg": "Critic found 5 real bugs incl. cross-tab state clobber in store.js, empty ring exactly when you cross a milestone, and missing year on streaks >= 1yr."
     }
   ]
 }
