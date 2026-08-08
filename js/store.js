@@ -54,6 +54,18 @@ const subs = new Set();
 export function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
 function emit() { subs.forEach(fn => { try { fn(state); } catch (e) { console.error(e); } }); }
 
+/* Cross-tab sync. Without this, two open tabs each hold their own copy of
+ * `state` and every save() writes the whole object — so adding a habit in one
+ * tab is silently erased by the next tick in the other. Re-read on any foreign
+ * write so the losing tab catches up instead of clobbering. */
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return;
+    state = load();
+    emit();
+  });
+}
+
 export const get = () => state;
 export const isOnboarded = () => state.onboarded && state.habits.length > 0;
 

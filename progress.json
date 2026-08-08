@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-08T10:11:20.858835+00:00",
-  "round": 1,
-  "phase": "Held for user \u2014 round 1 critique: streak hero LOST to the bar",
+  "updated": "2026-08-08T10:14:13.446265+00:00",
+  "round": 2,
+  "phase": "Round 2 \u2014 hero rebuilding, 5 critics in flight",
   "bar": [
     {
       "name": "Opal",
@@ -19,8 +19,8 @@
     {
       "id": "streak",
       "name": "Streak counter (hero)",
-      "status": "critiqued",
-      "round": 1,
+      "status": "building",
+      "round": 2,
       "verdict": "BAR WINS (desktop + mobile)",
       "gap": "The number is not the biggest thing on screen - the flame dial is (dial 156px vs number 56px at mobile = 2.8x the subject). Invert: number to clamp(120px,30vw,340px), demote dial to a glow BEHIND the number."
     },
@@ -35,7 +35,7 @@
     {
       "id": "milestones",
       "name": "Milestones + calendar",
-      "status": "built",
+      "status": "critiqued",
       "round": 1,
       "verdict": "",
       "gap": "Self-reported: heatmap warmth budget \u2014 a long streak saturates every cell and out-shouts the milestone gems (hierarchy inversion)."
@@ -43,7 +43,7 @@
     {
       "id": "relapse",
       "name": "Relapse + reset flow",
-      "status": "built",
+      "status": "critiqued",
       "round": 1,
       "verdict": "",
       "gap": "Self-reported: at 375px the confirm view scrolls ~330px, so the sentence carrying the whole emotional argument sits below the fold."
@@ -51,7 +51,7 @@
     {
       "id": "lock",
       "name": "Commitment lock (scramble)",
-      "status": "built",
+      "status": "critiqued",
       "round": 1,
       "verdict": "",
       "gap": "OPEN PRODUCT CALL: showing 'until it changes' leaks the hidden threshold exactly (threshold = untilScramble + wrongTotal - 1), converting an unknown deterrent into a known budget."
@@ -137,6 +137,18 @@
     {
       "t": "03:26",
       "msg": "Critic found 5 real bugs incl. cross-tab state clobber in store.js, empty ring exactly when you cross a milestone, and missing year on streaks >= 1yr."
+    },
+    {
+      "t": "03:40",
+      "msg": "ROUND 2 START. Fixed cross-tab clobber in store.js myself (storage listener re-reads instead of overwriting)."
+    },
+    {
+      "t": "03:42",
+      "msg": "Hero sent back to its builder: invert number vs dial, plus 3 bugs (missing year, empty ring on milestone crossing, sub-AA contrast)."
+    },
+    {
+      "t": "03:43",
+      "msg": "Critics dispatched for milestones, lock, relapse+celebration. Habit rail + onboarding critics still running from round 1."
     }
   ]
 }
