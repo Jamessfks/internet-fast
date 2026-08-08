@@ -50,10 +50,18 @@ renderNav();
 /* one shared clock so every piece ticks on the same frame */
 setInterval(() => window.dispatchEvent(new CustomEvent('ember:tick')), 1000);
 
-/* celebrate the moment a milestone lands */
+/* Celebrate the moment a milestone lands.
+ * Drain every unseen milestone in one tick rather than one per second: a
+ * back-dated habit can be owed fifteen at once, and dripping them made the
+ * user wait ~15s while writing to localStorage on every beat. celebrate.js
+ * coalesces whatever arrives inside its quiet window into a single takeover,
+ * so emitting the whole backlog together is both faster and quieter. */
 setInterval(() => {
   const h = store.active();
   if (!h) return;
-  const m = store.popUnseenMilestone(h);
-  if (m) window.dispatchEvent(new CustomEvent('ember:milestone', { detail: { habit: h, days: m } }));
+  for (let i = 0; i < store.MILESTONES.length; i++) {
+    const m = store.popUnseenMilestone(h);
+    if (m === null) break;
+    window.dispatchEvent(new CustomEvent('ember:milestone', { detail: { habit: h, days: m } }));
+  }
 }, 1000);
