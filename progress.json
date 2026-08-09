@@ -1,6 +1,6 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T03:10:33.150094+00:00",
+  "updated": "2026-08-09T03:12:15.555103+00:00",
   "round": 4,
   "phase": "Round 4 \u2014 full speed: 6 agents in flight",
   "bar": [
@@ -35,10 +35,10 @@
     {
       "id": "milestones",
       "name": "Milestones + calendar",
-      "status": "building",
+      "status": "built",
       "round": 2,
       "verdict": "BAR WINS (both)",
-      "gap": "All 15 tiers are the identical 42px orange square with a different digit \u2014 a 365-day gem is pixel-identical to a 1-day gem. Needs real material escalation."
+      "gap": "Round-2 rebuild landed: heat bands 44/44/44/44 (was 176/176), gems escalate 26->64px across 4 cuts, digit removed from the stone. Needs re-critique."
     },
     {
       "id": "relapse",
@@ -233,6 +233,18 @@
     {
       "t": "07:15",
       "msg": "Caught a self-inflicted hazard: app.js imported habits.js before it existed, which blanks the whole page. Wrote placeholders so the five agents testing the live app were not silently poisoned."
+    },
+    {
+      "t": "07:40",
+      "msg": "BUILDER \u2014 milestones r2: heat now 44/44/44/44 across all four bands (was 176/176 in one). Warm area 50,864 -> 34,496px2 while gem area rose to 32,434 \u2014 ratio 1.06:1, was 2.5:1 against."
+    },
+    {
+      "t": "07:42",
+      "msg": "It removed the DIGIT from the gem entirely \u2014 that was the root of 'identical square with a different number stamped in it'. Stones now escalate 26->64px through 4 clip-path cuts: coal, hexagon, octagon, brilliant."
+    },
+    {
+      "t": "07:44",
+      "msg": "It also caught two of its own artefacts by LOOKING: radiating facets turned unlit stones into gears and lit ones into sunbursts. Reworked both before reporting."
     }
   ]
 }
