@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T02:23:35.872316+00:00",
+  "updated": "2026-08-09T02:32:35.001322+00:00",
   "round": 3,
-  "phase": "Round 3 \u2014 hero width-fitted; lock critic still running",
+  "phase": "Round 3 \u2014 lock judged; batch 2 critics dispatched",
   "bar": [
     {
       "name": "Opal",
@@ -53,8 +53,8 @@
       "name": "Commitment lock (scramble)",
       "status": "critiqued",
       "round": 1,
-      "verdict": "",
-      "gap": "OPEN PRODUCT CALL: showing 'until it changes' leaks the hidden threshold exactly (threshold = untilScramble + wrongTotal - 1), converting an unknown deterrent into a known budget."
+      "verdict": "BAR WINS (both viewports)",
+      "gap": "The sheet promises three guarded actions and only one exists. deleteHabit/setStartAt have ZERO call sites - no delete-habit UI, no start-date editor. Ship them behind the guard or cut the claim."
     },
     {
       "id": "onboarding",
@@ -193,6 +193,22 @@
     {
       "t": "05:35",
       "msg": "Fixed all 4 by hand: width-fitted number via --digits (67.5% of vw, was 17.9%; number now 7x a habit chip, was 0.43x), real .st-stage rule (flameParent=st-stage, overflow 0 under reduced motion), retargeted dead .st-dial tier gates onto .st-stage, and the '1 days cleared' grammar."
+    },
+    {
+      "t": "05:50",
+      "msg": "CRITIC \u2014 lock: BAR WINS both. Copy is better than Opal's and more honest, but the escape hatch (Guess) is the loudest object on screen while the commitment is quieter than the way out."
+    },
+    {
+      "t": "05:52",
+      "msg": "CRITIC found a CONFIRMED LOCK BYPASS: while locked, Add habit -> 'I already quit a while ago' -> 'Three months ago' minted a 90-day streak. addHabit had no isLocked() check."
+    },
+    {
+      "t": "05:54",
+      "msg": "Threshold leak ruled BAD with real maths: fixed threshold + shown counter enables coupon elimination (~72-80% success); ~70min of clicking broke a 30-day lock >90% of the time."
+    },
+    {
+      "t": "06:05",
+      "msg": "Fixed 3 by hand: bypass closed (adding while locked now starts at 0 days, not 90), threshold re-rolls on every scramble (78/62/89/70 observed), desktop horizontal overflow 416px -> 0."
     }
   ]
 }

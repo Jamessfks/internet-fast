@@ -71,6 +71,13 @@ export const isOnboarded = () => state.onboarded && state.habits.length > 0;
 
 /* ---------- habits ---------- */
 export function addHabit({ name, icon = '🚫', tint = '#ff9d4d', startAt = Date.now() }) {
+  /* Closes a bypass of the lock itself: adding a habit was ungated, and the
+   * onboarding flow lets you back-date a start, so while locked you could add
+   * "Smoking — three months ago" and mint a 90-day streak out of nothing. That
+   * is exactly the inventing-days-you-did-not-live-through the lock exists to
+   * stop. Adding stays allowed while locked — you should be able to start
+   * quitting something new at any moment — but it can only start now. */
+  if (isLocked() && startAt < Date.now()) startAt = Date.now();
   const h = {
     id: 'h' + Math.random().toString(36).slice(2, 9),
     name, icon, tint,
@@ -253,6 +260,13 @@ export function attemptUnlock(guess) {
     l.secret = reroll(l.secret);
     l.wrongSince = 0;
     l.regenCount++;
+    /* Re-roll the threshold too. Held constant, the displayed "until it
+     * changes" published the cycle length for the whole lock, which is what
+     * makes optimal play possible: you can trust your eliminated set and run
+     * clean elimination instead of guessing at 1/100. Re-rolled, the counter
+     * stays honest about the cycle you are in and tells you nothing about the
+     * next one. */
+    l.threshold = rollThreshold();
   }
   save();
   return {

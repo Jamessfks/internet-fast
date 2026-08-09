@@ -68,7 +68,11 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+/* `overflow-x:hidden` on body alone does not propagate while html's overflow-y
+   is visible, so the hero's 160vw aura opened 416px of sideways scroll into
+   dead space at desktop. `clip` contains it without creating a scroll container,
+   which `hidden` would — that would break the sticky nav. */
+html{-webkit-text-size-adjust:100%; overflow-x:clip}
 body{
   background:var(--bg);
   color:var(--ink);
