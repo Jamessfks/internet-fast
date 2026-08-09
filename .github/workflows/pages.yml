@@ -1,0 +1,63 @@
+name: Deploy Pages
+
+# Publishes two static sites from one source of truth:
+#   docs/         -> https://jamessfks.github.io/internet-fast/         (landing page)
+#   streak-site/  -> https://jamessfks.github.io/internet-fast/ember/   (the Ember app)
+#
+# Assembling here rather than committing a copy of streak-site into docs/ means
+# there is exactly one canonical copy of the app in the repo and no chance of the
+# published version drifting from the source.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deploys race; let a newer push win rather than queueing.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -R docs/. _site/
+          mkdir -p _site/ember
+          cp -R streak-site/. _site/ember/
+          # .nojekyll at the root is what stops Pages ignoring files that begin
+          # with an underscore; the app has none today, but it costs nothing.
+          touch _site/.nojekyll
+          echo "--- assembled ---"
+          find _site -maxdepth 2 -type f | sort
+
+      - name: Check both entry points exist
+        run: |
+          test -f _site/index.html       || { echo "landing page missing"; exit 1; }
+          test -f _site/ember/index.html || { echo "ember missing";        exit 1; }
+          echo "both entry points present"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
