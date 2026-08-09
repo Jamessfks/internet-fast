@@ -1,0 +1,530 @@
+/* Ember — relapse flow (.rl-*) and milestone celebration (.cel-*).
+ *
+ * Both overlays live in this one stylesheet because index.html links exactly
+ * one sheet for this pair. Every colour comes from tokens.css: ink for chrome,
+ * the ember ramp for anything permanent or earned. There is deliberately no
+ * red anywhere in the relapse flow — red reads as punishment, and telling the
+ * truth is not a punishable act.
+ */
+
+/* ════════════════════════════════════════════════════════════
+   RELAPSE
+   ════════════════════════════════════════════════════════════ */
+
+.rl-scrim{
+  position:fixed;inset:0;z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(12px,3.5vw,40px);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,122,26,.10), transparent 62%),
+    rgba(4,4,7,.72);
+  backdrop-filter:blur(16px) saturate(1.1);
+  -webkit-backdrop-filter:blur(16px) saturate(1.1);
+  overscroll-behavior:contain;
+  animation:rl-fade .32s var(--ease-out) both;
+}
+@keyframes rl-fade{from{opacity:0}to{opacity:1}}
+
+.rl-panel{
+  position:relative;
+  width:min(560px,100%);
+  max-height:calc(100vh - 16px);
+  max-height:calc(100dvh - 16px);
+  display:flex;flex-direction:column;
+  border-radius:var(--r-xl);
+  box-shadow:0 40px 120px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03);
+  overflow:hidden;
+  animation:rl-rise .5s var(--ease-out) both;
+}
+.rl-panel:focus{outline:none}
+@keyframes rl-rise{
+  from{opacity:0;transform:translateY(16px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+/* the warm hairline along the top edge — the only ornament on the panel */
+.rl-panel::before{
+  content:'';position:absolute;left:22px;right:22px;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,157,77,.55),transparent);
+}
+
+/* stays put while the body scrolls under it, so it needs its own ground */
+.rl-x{
+  position:absolute;top:12px;right:12px;z-index:2;
+  width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;color:var(--ink-3);
+  background:rgba(10,11,17,.72);border:1px solid var(--line);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:color var(--d-fast),background var(--d-fast),border-color var(--d-fast);
+}
+.rl-x:hover{color:var(--ink);background:rgba(10,11,17,.9);border-color:var(--line-strong)}
+
+.rl-body{
+  padding:clamp(24px,4.4vw,34px) clamp(20px,4vw,34px) 6px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent;
+}
+.rl-body::-webkit-scrollbar{width:6px}
+.rl-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+.rl-body::-webkit-scrollbar-track{background:transparent}
+/* when there really is more below, the last line dissolves instead of being
+   guillotined by the action bar (set from JS, only while scrollable) */
+.rl-panel[data-more] .rl-body{
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 38px),transparent);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 38px),transparent);
+}
+
+.rl-eyebrow{display:flex;align-items:center;gap:8px;color:var(--ink-3)}
+.rl-ico{font-size:14px;letter-spacing:0}
+
+.rl-title{
+  margin-top:14px;
+  font-size:var(--t-h2);line-height:1.04;
+  max-width:16ch;
+}
+.rl-lede{
+  margin-top:14px;color:var(--ink-2);
+  font-size:var(--t-sm);line-height:1.62;max-width:48ch;
+}
+
+.rl-block{margin-top:22px}
+
+/* ---- what resets: quiet, factual, never alarming ---- */
+.rl-reset{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px;
+}
+.rl-reset-row{
+  display:flex;align-items:baseline;gap:12px;margin-top:10px;flex-wrap:wrap;
+}
+.rl-from{font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.rl-arrow{color:var(--ink-4);flex:0 0 auto;transform:translateY(-3px)}
+.rl-to{
+  font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink-3);
+}
+.rl-note-line{margin-top:10px;color:var(--ink-3);font-size:var(--t-xs);line-height:1.6}
+
+/* ---- what you keep: the emotional hero of this screen ---- */
+.rl-keep{
+  position:relative;
+  border:1px solid rgba(255,157,77,.22);
+  border-radius:var(--r-lg);
+  padding:18px 18px 16px;
+  background:
+    linear-gradient(180deg,rgba(255,122,26,.075),rgba(255,122,26,.015) 70%),
+    var(--surface);
+  overflow:hidden;
+}
+.rl-keep::before{
+  content:'';position:absolute;inset:-40% -10% auto;height:120px;
+  background:radial-gradient(60% 100% at 50% 0,rgba(255,122,26,.22),transparent 70%);
+  pointer-events:none;
+}
+.rl-keep-h{display:flex;align-items:center;gap:10px;color:var(--e-200)}
+.rl-perm{
+  font-size:9.5px;letter-spacing:var(--track-label);
+  padding:3px 8px;border-radius:var(--r-pill);
+  color:var(--e-200);background:rgba(255,157,77,.12);
+  border:1px solid rgba(255,157,77,.2);
+}
+.rl-keep-grid{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;
+}
+.rl-keep-grid::after{
+  content:'';position:absolute;left:50%;top:2px;bottom:2px;width:1px;
+  background:linear-gradient(180deg,transparent,var(--line),transparent);
+}
+.rl-stat{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rl-stat-n{
+  font-size:clamp(32px,8.2vw,42px);line-height:1;
+  background:var(--ember-grad);-webkit-background-clip:text;background-clip:text;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .rl-stat-n{color:transparent}
+}
+.rl-stat-u{
+  font-size:12px;font-weight:600;color:var(--e-200);
+  letter-spacing:.02em;margin-top:1px;
+}
+.rl-stat-l{
+  margin-top:7px;font-size:var(--t-xs);color:var(--ink-3);line-height:1.35;
+}
+.rl-keep-note{
+  position:relative;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:var(--t-xs);color:var(--ink-2);line-height:1.62;
+}
+.rl-keep-note em{color:var(--ink);font-style:normal;font-weight:600}
+.rl-keep-best{
+  position:relative;margin-top:9px;font-size:var(--t-xs);color:var(--e-200);line-height:1.6;
+}
+.rl-keep-sub{
+  position:relative;margin-top:9px;font-size:var(--t-xs);color:var(--ink-4);line-height:1.6;
+}
+
+/* ---- optional note: collapsed by default, because it is genuinely optional ---- */
+.rl-notewrap{
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);padding:0 15px;
+}
+.rl-notewrap[open]{padding-bottom:12px}
+.rl-note-lab{
+  display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;
+  padding:13px 0;
+  font-size:var(--t-sm);font-weight:600;color:var(--ink-2);
+  transition:color var(--d-fast);
+}
+.rl-note-lab::-webkit-details-marker{display:none}
+.rl-note-lab:hover{color:var(--ink)}
+.rl-note-lab span{
+  font-size:10px;font-weight:600;letter-spacing:var(--track-label);
+  text-transform:uppercase;color:var(--ink-4);
+}
+.rl-chev{margin-left:auto;color:var(--ink-4);transition:transform var(--d) var(--ease)}
+.rl-notewrap[open] .rl-chev{transform:rotate(180deg)}
+.rl-note{
+  display:block;width:100%;margin-top:2px;resize:vertical;height:76px;min-height:76px;
+  padding:13px 15px;border-radius:var(--r);
+  background:var(--surface);border:1px solid var(--line);
+  color:var(--ink);font-size:var(--t-sm);line-height:1.55;
+  transition:border-color var(--d-fast),background var(--d-fast);
+}
+.rl-note::placeholder{color:var(--ink-4)}
+.rl-note:hover{border-color:var(--line-strong)}
+.rl-note:focus{outline:none;border-color:rgba(255,157,77,.45);background:var(--surface-2)}
+.rl-note:focus-visible{outline:2px solid var(--e-400);outline-offset:2px}
+.rl-note-help{
+  display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+  margin-top:7px;font-size:var(--t-xs);color:var(--ink-4);line-height:1.45;
+}
+.rl-count{color:var(--ink-4);font-variant-numeric:tabular-nums}
+
+/* ---- actions ---- */
+.rl-actions{
+  flex:0 0 auto;
+  padding:14px clamp(20px,4vw,34px) clamp(18px,3.4vw,22px);
+  background:linear-gradient(180deg,rgba(10,11,17,0),rgba(10,11,17,.9) 26%);
+  border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:10px;
+}
+.rl-actions .btn{width:100%}
+.rl-go{font-size:16px;padding:16px 24px}
+/* the consequence, restated where it can never be scrolled away from */
+.rl-consent{
+  margin-bottom:2px;font-size:var(--t-xs);color:var(--ink-2);
+  line-height:1.55;text-align:center;
+}
+.rl-consent b{color:var(--ink);font-weight:600}
+.rl-fine{margin-top:16px}
+.rl-truth{
+  font-size:var(--t-xs);color:var(--ink-4);line-height:1.62;
+}
+.rl-lock{
+  display:flex;align-items:flex-start;gap:7px;
+  margin-top:9px;font-size:var(--t-xs);color:var(--ink-3);line-height:1.5;
+}
+.rl-lock svg{margin-top:2px}
+.rl-lock svg{flex:0 0 auto;color:var(--e-400)}
+
+/* ---- aftermath ---- */
+.rl-after{text-align:center;padding-bottom:6px}
+.rl-after .rl-eyebrow{justify-content:center}
+.rl-after .rl-title{margin-inline:auto;max-width:14ch}
+
+.rl-relight{
+  position:relative;width:64px;height:64px;margin:0 auto 18px;
+  display:grid;place-items:center;
+}
+.rl-relight-glow{
+  position:absolute;inset:-26px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,122,26,.34),transparent 66%);
+  animation:rl-breathe 4s var(--ease) infinite alternate;
+}
+.rl-relight svg{position:relative;animation:rl-light .9s var(--ease-back) both}
+@keyframes rl-light{from{opacity:0;transform:translateY(8px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes rl-breathe{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.06)}}
+
+.rl-clock{
+  margin-top:20px;font-size:clamp(30px,8vw,38px);font-weight:600;
+  letter-spacing:-.02em;
+  background:var(--ember-grad);-webkit-background-clip:text;background-clip:text;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .rl-clock{color:transparent}
+}
+.rl-clock-l{margin-top:6px;font-size:var(--t-xs);color:var(--ink-3)}
+
+.rl-kept{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:1px}
+.rl-kept li{
+  display:flex;align-items:center;gap:10px;text-align:left;
+  padding:13px 15px;background:var(--surface);border:1px solid var(--line);
+}
+.rl-kept li:first-child{border-radius:var(--r) var(--r) 0 0}
+.rl-kept li:last-child{border-radius:0 0 var(--r) var(--r);border-top:none}
+.rl-tick{
+  flex:0 0 auto;width:19px;height:19px;border-radius:50%;
+  display:grid;place-items:center;color:var(--good);
+  background:rgba(91,224,160,.1);border:1px solid rgba(91,224,160,.24);
+}
+.rl-kept-l{font-size:var(--t-xs);color:var(--ink-3);flex:1 1 auto;min-width:0}
+.rl-kept b{font-size:var(--t-sm);font-weight:600;color:var(--ink);white-space:nowrap}
+.rl-kept i{
+  font-style:normal;font-size:10px;letter-spacing:var(--track-label);
+  text-transform:uppercase;color:var(--ink-4);
+}
+
+.rl-next{
+  margin-top:22px;padding:18px;border-radius:var(--r-lg);
+  border:1px solid rgba(255,157,77,.2);
+  background:linear-gradient(180deg,rgba(255,122,26,.07),transparent);
+}
+.rl-next .label{color:var(--e-200)}
+.rl-next-v{
+  display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:10px;flex-wrap:wrap;
+}
+.rl-next-v b{font-size:38px;line-height:1;color:var(--e-400)}
+.rl-next-u{font-size:var(--t-sm);font-weight:600;color:var(--ink-2)}
+.rl-next-t{
+  font-size:10px;letter-spacing:var(--track-label);text-transform:uppercase;
+  color:var(--e-200);padding:4px 9px;border-radius:var(--r-pill);
+  background:rgba(255,157,77,.12);border:1px solid rgba(255,157,77,.2);
+}
+.rl-next-n{margin-top:12px;font-size:var(--t-xs);color:var(--ink-3);line-height:1.62}
+.rl-saved{margin-top:16px;font-size:var(--t-xs);color:var(--ink-4)}
+
+/* ---- desktop: a wide floating panel, permanence beside the headline ---- */
+@media (min-width:840px){
+  .rl-panel{width:min(880px,100%)}
+  .rl-scrim[data-view="confirm"] .rl-body{
+    display:grid;grid-template-columns:1.02fr .98fr;column-gap:30px;row-gap:16px;
+    align-items:start;
+  }
+  .rl-scrim[data-view="confirm"] .rl-body > *{margin-top:0}
+  .rl-intro  {grid-column:1;grid-row:1}
+  .rl-reset  {grid-column:1;grid-row:2}
+  .rl-notewrap{grid-column:1;grid-row:3}
+  .rl-fine   {grid-column:2;grid-row:3;margin-top:0;align-self:start}
+  .rl-keep   {grid-column:2;grid-row:1 / span 2;align-self:start}
+  .rl-actions .btn{width:auto;min-width:200px}
+  .rl-actions{align-items:center}
+  .rl-go{min-width:280px}
+  /* the aftermath is intimate, not architectural — keep it narrow */
+  .rl-scrim[data-view="after"] .rl-panel{width:min(600px,100%)}
+}
+
+@media (max-width:440px){
+  .rl-body{padding-top:24px}
+  .rl-block{margin-top:16px}
+  .rl-title{font-size:25px;max-width:none;margin-top:11px}
+  .rl-lede{margin-top:10px}
+  /* A phone has one screen's worth of attention. The consequence collapses to a
+     single line under the lede — the sticky consent line already spells it out —
+     so the permanence argument lands whole above the fold instead of being cut
+     mid-sentence. The desktop card is untouched. */
+  .rl-reset{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;
+    background:none;border:0;padding:0;margin-top:14px;
+  }
+  .rl-reset .label{flex:0 0 auto}
+  .rl-reset-row{margin-top:0;gap:10px}
+  .rl-from,.rl-to{font-size:17px}
+  .rl-note-line{display:none}
+  .rl-keep{padding:16px 16px 13px}
+  .rl-keep-grid{gap:12px;margin-top:14px}
+  .rl-stat-n{font-size:32px}
+  .rl-stat-l{margin-top:5px}
+  .rl-keep-note{margin-top:14px;padding-top:12px}
+  .rl-keep-sub,.rl-keep-best{margin-top:7px}
+  .rl-lede-x{display:none}
+  .rl-note{min-height:74px}
+  .rl-kept li{flex-wrap:wrap}
+  .rl-kept i{width:100%;padding-left:29px;margin-top:-2px}
+}
+/* short viewports (small phones, landscape): claw back every spare pixel so the
+   permanence argument stays as close to the fold as the screen allows */
+@media (max-height:680px){
+  .rl-panel{max-height:calc(100dvh - 10px)}
+  .rl-body{padding-top:18px}
+  .rl-block{margin-top:12px}
+  .rl-title{font-size:23px;margin-top:8px}
+  .rl-lede{margin-top:8px}
+  .rl-keep{padding:14px 16px 12px}
+  .rl-keep-grid{margin-top:10px}
+  .rl-stat-n{font-size:29px}
+  .rl-stat-l{margin-top:3px}
+  .rl-keep-note{margin-top:11px;padding-top:10px}
+  .rl-actions{padding-top:11px;gap:8px}
+  .rl-go{padding:13px 24px}
+}
+
+/* ════════════════════════════════════════════════════════════
+   MILESTONE CELEBRATION
+   ════════════════════════════════════════════════════════════ */
+
+.cel-scrim{
+  position:fixed;inset:0;z-index:240;overflow:hidden;
+  text-align:center;cursor:pointer;
+  background:
+    radial-gradient(90% 62% at 50% 30%, rgba(255,122,26,.22), transparent 64%),
+    radial-gradient(140% 100% at 50% 120%, rgba(179,71,0,.14), transparent 60%),
+    rgba(4,4,7,.9);
+  backdrop-filter:blur(24px) saturate(1.25);
+  -webkit-backdrop-filter:blur(24px) saturate(1.25);
+  animation:cel-in .55s var(--ease-out) both;
+}
+.cel-scrim.is-out{animation:cel-out .26s var(--ease) both}
+@keyframes cel-in{from{opacity:0}to{opacity:1}}
+@keyframes cel-out{from{opacity:1}to{opacity:0}}
+
+/* slow rotating light, centred on the whole poster and masked to a soft ring so
+   it reads as volumetric glow rather than a starburst — and so the canvas is
+   filled with light instead of empty black */
+.cel-rays{
+  position:absolute;left:50%;top:50%;width:min(132vw,150vh,1500px);aspect-ratio:1;
+  translate:-50% -50%;pointer-events:none;opacity:.26;
+  background:repeating-conic-gradient(from 0deg,
+    rgba(255,157,77,.13) 0deg 1.8deg, transparent 1.8deg 16deg);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 10%,rgba(0,0,0,.7) 24%,transparent 58%);
+  mask-image:radial-gradient(closest-side,transparent 10%,rgba(0,0,0,.7) 24%,transparent 58%);
+  animation:cel-spin 74s linear infinite, cel-in 1.6s var(--ease-out) both;
+}
+@keyframes cel-spin{to{rotate:360deg}}
+
+.cel-particles{position:absolute;left:50%;top:50%;pointer-events:none}
+.cel-particles i{
+  position:absolute;left:0;top:0;
+  width:var(--s);height:var(--s);border-radius:50%;
+  background:var(--e-200);box-shadow:0 0 8px rgba(255,157,77,.8);
+  opacity:0;
+  animation:cel-spark var(--dur) var(--ease-out) var(--delay) infinite;
+}
+@keyframes cel-spark{
+  0%{opacity:0;transform:translate(0,0) scale(.3)}
+  12%{opacity:.95}
+  100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.15)}
+}
+
+/* The poster: the number is the subject and it fills the canvas. The head block
+   is optically centred in everything above the foot, and the foot sits on the
+   bottom margin, so there is no dead third anywhere. */
+.cel-stage{
+  position:relative;height:100%;width:min(1180px,100%);margin:0 auto;
+  padding:clamp(18px,3.4vh,40px) clamp(18px,4vw,40px) clamp(16px,3vh,34px);
+  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;
+  row-gap:clamp(14px,2.6vh,28px);
+}
+.cel-head{
+  position:relative;align-self:center;
+  display:flex;flex-direction:column;align-items:center;
+  width:100%;max-width:100%;
+}
+.cel-foot{
+  align-self:end;display:flex;flex-direction:column;align-items:center;
+}
+.cel-medal,.cel-tier,.cel-num,.cel-unit,.cel-line,.cel-also,.cel-foot > *{
+  animation:cel-rise .7s var(--ease-out) both;
+}
+.cel-medal{animation-delay:.02s}
+.cel-tier {animation-delay:.16s}
+.cel-num  {animation-delay:.22s}
+.cel-unit {animation-delay:.30s}
+.cel-line {animation-delay:.38s}
+.cel-also {animation-delay:.46s}
+.cel-foot > *:nth-child(1){animation-delay:.52s}
+.cel-foot > *:nth-child(2){animation-delay:.58s}
+.cel-foot > *:nth-child(3){animation-delay:.64s}
+@keyframes cel-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* the gem */
+.cel-medal{
+  position:relative;width:112px;height:112px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid var(--line-strong);
+  background:
+    radial-gradient(circle at 50% 34%,rgba(255,196,107,.26),rgba(255,122,26,.06) 62%,transparent 72%),
+    rgba(255,255,255,.03);
+  box-shadow:0 0 90px rgba(255,122,26,.42), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.cel-core{
+  position:absolute;inset:10px;border-radius:50%;
+  background:radial-gradient(circle at 50% 58%,rgba(255,122,26,.55),rgba(255,122,26,.12) 52%,transparent 70%);
+  animation:cel-pulse 3.4s var(--ease) infinite alternate;
+}
+@keyframes cel-pulse{from{opacity:.6;transform:scale(.92)}to{opacity:1;transform:scale(1.05)}}
+.cel-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid var(--e-400);opacity:0;
+  animation:cel-ring 3.2s var(--ease-out) infinite;
+}
+.cel-ring:nth-of-type(2){animation-delay:1.05s}
+.cel-ring:nth-of-type(3){animation-delay:2.1s}
+@keyframes cel-ring{
+  0%{opacity:.5;transform:scale(.94)}
+  100%{opacity:0;transform:scale(2.05)}
+}
+.cel-flame{position:relative;animation:cel-flicker 2.6s var(--ease) infinite alternate}
+@keyframes cel-flicker{
+  from{transform:scale(.97) translateY(1px);filter:brightness(.96)}
+  to{transform:scale(1.04) translateY(-1px);filter:brightness(1.1)}
+}
+
+.cel-tier{margin-top:clamp(16px,3.4vh,28px);color:var(--e-200)}
+/* sized off the digit count so one digit and four digits both reach the
+   margins instead of one of them rattling around in the middle */
+.cel-num{
+  margin-top:2px;line-height:.86;
+  font-size:min(calc(94vw / var(--digits,2)), 52vh, 460px);
+  background:var(--ember-grad);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 16px 70px rgba(255,122,26,.45));
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .cel-num{color:transparent}
+}
+.cel-unit{
+  margin-top:6px;font-size:clamp(17px,2.5vw,30px);font-weight:600;
+  letter-spacing:-.025em;color:var(--ink);
+}
+.cel-line{
+  margin-top:clamp(12px,2.6vh,20px);font-size:clamp(14px,1.25vw,17px);
+  line-height:1.55;color:var(--ink-2);max-width:56ch;
+}
+.cel-also{margin-top:10px;font-size:var(--t-xs);color:var(--ink-4);letter-spacing:.04em}
+.cel-done{cursor:pointer}
+.cel-next{margin-top:13px;font-size:var(--t-xs);color:var(--ink-4)}
+
+.cel-timer{
+  display:block;width:132px;height:1px;margin-top:18px;
+  background:var(--line);overflow:hidden;
+}
+.cel-timer i{
+  display:block;width:100%;height:100%;background:var(--e-400);
+  transform-origin:left center;
+  animation:cel-drain linear both;
+}
+@keyframes cel-drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.cel-scrim.is-held .cel-timer i{animation-play-state:paused}
+.cel-scrim.is-held .cel-timer{opacity:.35}
+
+@media (max-width:440px){
+  .cel-medal{width:118px;height:118px}
+  .cel-flame{width:48px;height:48px}
+  .cel-line{max-width:32ch}
+  .cel-unit{margin-top:10px}
+  .cel-num{font-size:min(calc(94vw / var(--digits,2)), 44vh, 320px)}
+}
+/* short and wide (landscape phones, small laptops): keep the poster on screen */
+@media (max-height:620px){
+  .cel-medal{width:76px;height:76px}
+  .cel-flame{width:32px;height:32px}
+  .cel-num{font-size:min(calc(90vw / var(--digits,2)), 30vh)}
+  .cel-line{display:none}
+  .cel-timer{margin-top:12px}
+}
+
+/* ---- reduced motion: keep the moment, drop the movement ---- */
+@media (prefers-reduced-motion: reduce){
+  .rl-panel,.rl-scrim,.cel-scrim{animation:none}
+  .cel-medal,.cel-tier,.cel-num,.cel-unit,.cel-line,.cel-also,.cel-foot > *{animation:none}
+  .rl-relight svg,.rl-relight-glow{animation:none}
+  .cel-rays,.cel-particles,.cel-ring,.cel-timer{display:none}
+  .cel-core,.cel-flame{animation:none}
+  .cel-num{filter:none}
+}

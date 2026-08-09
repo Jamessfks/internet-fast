@@ -1,0 +1,282 @@
+{
+  "product": "Ember",
+  "updated": "2026-08-09T03:25:11.724486+00:00",
+  "round": 4,
+  "phase": "Round 4 \u2014 2 pieces now WIN a viewport each; mobile fold is the shared enemy",
+  "bar": [
+    {
+      "name": "Opal",
+      "url": "https://opalapp.com",
+      "for": "visual craft"
+    },
+    {
+      "name": "Duolingo",
+      "url": "https://www.duolingo.com",
+      "for": "streak mechanic + course rail"
+    }
+  ],
+  "pieces": [
+    {
+      "id": "streak",
+      "name": "Streak counter (hero)",
+      "status": "building",
+      "round": 4,
+      "verdict": "OURS WINS DESKTOP (13.9:1 over next element). Bar wins mobile.",
+      "gap": "The 'expensive to lose' copy never reaches the first screen: cost line y925 desktop / y982 mobile, primary action y987 / y1057."
+    },
+    {
+      "id": "picker",
+      "name": "Multi-habit picker rail",
+      "status": "building",
+      "round": 3,
+      "verdict": "OURS WINS BOTH VIEWPORTS",
+      "gap": "Gauge maths fixed by hand. Remaining: the mobile grid that won it the verdict burns 412px of the fold, starving the hero. Plus a dead .pk-tile/.pk-icon selector killing all per-habit tint."
+    },
+    {
+      "id": "milestones",
+      "name": "Milestones + calendar",
+      "status": "built",
+      "round": 2,
+      "verdict": "BAR WINS (both)",
+      "gap": "Round-2 rebuild landed: heat bands 44/44/44/44 (was 176/176), gems escalate 26->64px across 4 cuts, digit removed from the stone. Needs re-critique."
+    },
+    {
+      "id": "relapse",
+      "name": "Relapse + reset flow",
+      "status": "built",
+      "round": 2,
+      "verdict": "SPLIT \u2014 OURS WINS DESKTOP (first blind win). Bar wins mobile + both celebration.",
+      "gap": "Round-2 landed: permanence argument now 133px ABOVE the fold (was 20px below). Celebration 39% of viewport width (was 25%), dead space 40%->19.7%. Needs re-critique."
+    },
+    {
+      "id": "lock",
+      "name": "Commitment lock (scramble)",
+      "status": "critiqued",
+      "round": 1,
+      "verdict": "BAR WINS (both viewports)",
+      "gap": "The sheet promises three guarded actions and only one exists. deleteHabit/setStartAt have ZERO call sites - no delete-habit UI, no start-date editor. Ship them behind the guard or cut the claim."
+    },
+    {
+      "id": "onboarding",
+      "name": "Onboarding / first run",
+      "status": "building",
+      "round": 2,
+      "verdict": "",
+      "gap": "Self-reported: per-habit start dates buried two disclosures deep \u2014 but different quit-dates is the NORMAL case for multi-habit."
+    },
+    {
+      "id": "habits",
+      "name": "Habit manager (edit/delete)",
+      "status": "building",
+      "round": 1,
+      "verdict": "",
+      "gap": "NEW \u2014 makes the lock's delete + back-date guards real. Both had zero call sites."
+    }
+  ],
+  "log": [
+    {
+      "t": "00:00",
+      "msg": "Bar captured: Opal (cinematic black, huge tight type, glass nav, odometer counters) + Duolingo (course rail, streak flame)."
+    },
+    {
+      "t": "01:00",
+      "msg": "Foundation landed: tokens.css design system, store.js data layer (multi-habit + ported scramble lock), app shell."
+    },
+    {
+      "t": "01:05",
+      "msg": "Fanned out 6 builders in parallel: streak hero, habit rail, milestones, lock, relapse+celebrate, onboarding."
+    },
+    {
+      "t": "01:35",
+      "msg": "Builder done \u2014 streak hero. Odometer verified pixel-exact (1320px strip / 132px cell), flame scales on a log curve, no overflow at 375px or 1280px."
+    },
+    {
+      "t": "01:52",
+      "msg": "Builder done \u2014 onboarding. Multi-select habit grid (Duolingo chips), honest live session ticker, future dates refused at 3 layers."
+    },
+    {
+      "t": "02:05",
+      "msg": "Builder done \u2014 habit rail. Pulled Duolingo's real rail geometry off the live page (gap 23px, label 15px/700/uppercase/0.8px) and rebuilt it in Opal's material."
+    },
+    {
+      "t": "02:08",
+      "msg": "Critics dispatched (fresh context, blind, binary pick): streak hero, onboarding, habit rail."
+    },
+    {
+      "t": "02:30",
+      "msg": "Builder done \u2014 milestones + calendar. 15-tier ladder (Spark\u2192Everburn); relapse days struck through, not red."
+    },
+    {
+      "t": "02:35",
+      "msg": "CHECKPOINT: RESUME.md written, work committed to local git. Safe to stop at any point."
+    },
+    {
+      "t": "02:52",
+      "msg": "Builder done \u2014 commitment lock. 5 views, 7 real bugs found and fixed in verification. Flags that the honest counter leaks the hidden threshold."
+    },
+    {
+      "t": "03:10",
+      "msg": "Builder done \u2014 relapse + celebrate. Refused to invent a fake 'half-step' option the store can't support. Coalesced a real bug: app.js pops 1 milestone/sec, so a long streak would have fired 15 takeovers on first load."
+    },
+    {
+      "t": "03:12",
+      "msg": "ALL 6 BUILDERS COMPLETE. Held at user request; 3 critics still in flight."
+    },
+    {
+      "t": "03:25",
+      "msg": "CRITIC \u2014 streak hero: BAR WINS both viewports. Opal's supporting headline fills 83% of mobile width; our hero number fills 17%. Ornament outranks subject at every breakpoint."
+    },
+    {
+      "t": "03:26",
+      "msg": "Critic found 5 real bugs incl. cross-tab state clobber in store.js, empty ring exactly when you cross a milestone, and missing year on streaks >= 1yr."
+    },
+    {
+      "t": "03:40",
+      "msg": "ROUND 2 START. Fixed cross-tab clobber in store.js myself (storage listener re-reads instead of overwriting)."
+    },
+    {
+      "t": "03:42",
+      "msg": "Hero sent back to its builder: invert number vs dial, plus 3 bugs (missing year, empty ring on milestone crossing, sub-AA contrast)."
+    },
+    {
+      "t": "03:43",
+      "msg": "Critics dispatched for milestones, lock, relapse+celebration. Habit rail + onboarding critics still running from round 1."
+    },
+    {
+      "t": "03:58",
+      "msg": "CRITIC \u2014 habit rail: SPLIT. Ours wins desktop on information (Duolingo's rail shows no progress at all). Loses mobile: Duolingo DELETES the rail at 375px for a wrapped grid; ours shows 1.8 of 14 chips = 6.4 screens of dragging."
+    },
+    {
+      "t": "04:00",
+      "msg": "Rail sent back: encode risk not repetition, reflow to a grid under 640px, uniform pitch, stop selection opacity corrupting the gauge."
+    },
+    {
+      "t": "04:20",
+      "msg": "SESSION LIMIT killed 2 builders + 3 critics mid-flight. Nothing corrupted; both partial rewrites were coherent and kept."
+    },
+    {
+      "t": "04:35",
+      "msg": "Finished both partials by hand: added the missing st-arc CSS, and completed the picker JS side (standingOf) so the gauge matches its rewritten CSS."
+    },
+    {
+      "t": "04:40",
+      "msg": "Verified: Smoking 3d/best 400d -> level 0.231 FRAGILE; Alcohol 95d/best 95d -> level 1.0 RECORD. The gauge and the number can now disagree, which was the whole point."
+    },
+    {
+      "t": "04:45",
+      "msg": "METHOD WARNING: the pane's tab reports visibilityState=hidden, which PAUSES CSS transitions and freezes them at start values. This produced two false bug readings. Critics measuring in this pane may be affected."
+    },
+    {
+      "t": "04:55",
+      "msg": "STAGGERED RELAUNCH after the session limit \u2014 2 agents at a time instead of 6. Batch 1: hero RE-critique (did round 2 beat the bar?) + lock critic (never judged)."
+    },
+    {
+      "t": "04:56",
+      "msg": "All critics now instructed to kill transitions before measuring, so a backgrounded tab can't freeze animated end-states and produce false readings."
+    },
+    {
+      "t": "05:20",
+      "msg": "CRITIC \u2014 hero re-judge: BAR STILL WINS. Number was byte-for-byte the same 56px that lost round 1. Root cause: JS wrote --digits, no CSS ever read it, so the size stayed a flat clamp()."
+    },
+    {
+      "t": "05:22",
+      "msg": "Critic also found .st-stage had NO css rule at all \u2014 the flame was only behind the number because the ENTRANCE ANIMATION created its containing block. Under prefers-reduced-motion it fell 619px and blew 102px of horizontal overflow."
+    },
+    {
+      "t": "05:35",
+      "msg": "Fixed all 4 by hand: width-fitted number via --digits (67.5% of vw, was 17.9%; number now 7x a habit chip, was 0.43x), real .st-stage rule (flameParent=st-stage, overflow 0 under reduced motion), retargeted dead .st-dial tier gates onto .st-stage, and the '1 days cleared' grammar."
+    },
+    {
+      "t": "05:50",
+      "msg": "CRITIC \u2014 lock: BAR WINS both. Copy is better than Opal's and more honest, but the escape hatch (Guess) is the loudest object on screen while the commitment is quieter than the way out."
+    },
+    {
+      "t": "05:52",
+      "msg": "CRITIC found a CONFIRMED LOCK BYPASS: while locked, Add habit -> 'I already quit a while ago' -> 'Three months ago' minted a 90-day streak. addHabit had no isLocked() check."
+    },
+    {
+      "t": "05:54",
+      "msg": "Threshold leak ruled BAD with real maths: fixed threshold + shown counter enables coupon elimination (~72-80% success); ~70min of clicking broke a 30-day lock >90% of the time."
+    },
+    {
+      "t": "06:05",
+      "msg": "Fixed 3 by hand: bypass closed (adding while locked now starts at 0 days, not 90), threshold re-rolls on every scramble (78/62/89/70 observed), desktop horizontal overflow 416px -> 0."
+    },
+    {
+      "t": "06:30",
+      "msg": "CRITIC \u2014 relapse: FIRST BLIND WIN. Desktop beat the bar; no red, no shaming, and it volunteers 'there is no half-step, and we will not invent one'. Mobile lost: the core argument is cut mid-clause above a fully visible confirm button."
+    },
+    {
+      "t": "06:34",
+      "msg": "CRITIC \u2014 milestones: BAR WINS both. Heatmap saturation CONFIRMED \u2014 at 400 days all 176 cells resolve to ONE class, so a promised 4-step ramp renders as a flat orange block 2.5x the gem area."
+    },
+    {
+      "t": "06:40",
+      "msg": "Fixed bestMs drift in store.js + picker.js: the record is now derived from history, so it can never report a best shorter than a run in the habit's own history."
+    },
+    {
+      "t": "06:42",
+      "msg": "ALL SIX PIECES HAVE NOW BEEN JUDGED. Score so far: 1 win (relapse desktop), 1 split (rail), the rest to the bar."
+    },
+    {
+      "t": "06:55",
+      "msg": "Dashboard correction: dropped the 'visual system' and 'mobile' placeholder rows. They never had a builder or critic \u2014 craft and both viewports are judged inside every piece, so showing them as 'building' was inaccurate."
+    },
+    {
+      "t": "07:10",
+      "msg": "USER CALL: ship the delete-habit UI behind the guard. Extended to a full habit manager \u2014 setStartAt ALSO had zero call sites, so 'back-dating' was a guard over a feature that did not exist either."
+    },
+    {
+      "t": "07:12",
+      "msg": "FULL SPEED \u2014 6 agents in flight: habit manager (new), milestones r2, relapse r2, onboarding r2, hero 4th judging, rail re-judge."
+    },
+    {
+      "t": "07:15",
+      "msg": "Caught a self-inflicted hazard: app.js imported habits.js before it existed, which blanks the whole page. Wrote placeholders so the five agents testing the live app were not silently poisoned."
+    },
+    {
+      "t": "07:40",
+      "msg": "BUILDER \u2014 milestones r2: heat now 44/44/44/44 across all four bands (was 176/176 in one). Warm area 50,864 -> 34,496px2 while gem area rose to 32,434 \u2014 ratio 1.06:1, was 2.5:1 against."
+    },
+    {
+      "t": "07:42",
+      "msg": "It removed the DIGIT from the gem entirely \u2014 that was the root of 'identical square with a different number stamped in it'. Stones now escalate 26->64px through 4 clip-path cuts: coal, hexagon, octagon, brilliant."
+    },
+    {
+      "t": "07:44",
+      "msg": "It also caught two of its own artefacts by LOOKING: radiating facets turned unlit stones into gears and lit ones into sunbursts. Reworked both before reporting."
+    },
+    {
+      "t": "08:05",
+      "msg": "CRITIC \u2014 habit rail: OURS WINS BOTH VIEWPORTS. First piece to take both. Uniform 174px pitch vs Duolingo's own uneven 96-130px; all 14 chips reachable at 375 with zero drag."
+    },
+    {
+      "t": "08:07",
+      "msg": "CRITIC \u2014 hero 4th judging: OURS WINS DESKTOP. Number holds 72.5% of viewport at 375 (Opal 65.1%) and beats the next element 13.9:1 at desktop, 7.0:1 at mobile \u2014 was 2.3:1 AGAINST."
+    },
+    {
+      "t": "08:12",
+      "msg": "Fixed the gauge by hand: brand-new habits were pinned FULL + record because cur was folded into its own track, so every gauge in the app lit its most celebratory state until the first relapse. Now 'no record yet' (hatched, unlit)."
+    },
+    {
+      "t": "08:14",
+      "msg": "Also recurved it: 9d off a 120d best was painting a half-full tube. Now 0.186 and flagged fragile. Verified across 8 cases."
+    },
+    {
+      "t": "08:16",
+      "msg": "TENSION FOUND ACROSS PIECES: the mobile grid that WON the rail its verdict is exactly what LOSES the hero its mobile verdict \u2014 412px of an 812px fold, nine numbers before the one meant to be enormous."
+    },
+    {
+      "t": "08:30",
+      "msg": "BUILDER \u2014 relapse r2: the sentence carrying the whole emotional argument moved from y599-614 (below a 594 fold) to y450-465. Clearance -20px -> +133px. Desktop card deliberately untouched, since desktop already won."
+    },
+    {
+      "t": "08:32",
+      "msg": "Celebration rebuilt as a poster: number sized off digit count, 39.0% of viewport width at desktop (was ~25%), combined dead space 40% -> 19.7%."
+    },
+    {
+      "t": "08:34",
+      "msg": "It found 2 robustness bugs while measuring: the count-up froze at '0' in a throttled tab, and a dismissed overlay could leave an invisible click-blocker. Both fixed."
+    }
+  ]
+}

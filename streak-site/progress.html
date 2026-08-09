@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember — gauntlet loop progress</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050506;color:#f2f3f7;font-family:Inter,-apple-system,system-ui,sans-serif;
+       padding:40px 24px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:940px;margin:0 auto}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+  h1{font-size:34px;font-weight:800;letter-spacing:-.03em}
+  .sub{color:#8b93a8;margin-top:8px;font-size:15px}
+  .meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;font-size:13px;color:#6f778c}
+  .meta b{color:#c8cede;font-weight:600}
+  .bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .barcard{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 16px;background:rgba(255,255,255,.03);font-size:13px}
+  .barcard a{color:#ff9d4d;text-decoration:none}
+  table{width:100%;border-collapse:collapse;margin-top:30px}
+  th{text-align:left;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6f778c;
+     font-weight:600;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
+  td{padding:13px 12px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;vertical-align:top}
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600;letter-spacing:.02em}
+  .s-pending  {background:rgba(255,255,255,.07);color:#8b93a8}
+  .s-building {background:rgba(255,157,77,.15);color:#ffb877;border:1px solid rgba(255,157,77,.35)}
+  .s-built    {background:rgba(196,139,255,.15);color:#d3b3ff;border:1px solid rgba(196,139,255,.35)}
+  .s-critiqued{background:rgba(107,155,255,.15);color:#9dbaff;border:1px solid rgba(107,155,255,.35)}
+  .s-won      {background:rgba(91,224,160,.15);color:#6ee7ad;border:1px solid rgba(91,224,160,.35)}
+  .gap{color:#8b93a8;font-size:13px}
+  h2{font-size:16px;font-weight:700;margin-top:38px;letter-spacing:-.01em}
+  .log{margin-top:14px;border-left:2px solid rgba(255,255,255,.1);padding-left:16px}
+  .log div{font-size:13.5px;color:#a8b0c4;padding:5px 0}
+  .log .t{color:#6f778c;margin-right:10px}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ee7ad;margin-right:7px;
+       animation:p 1.6s ease-in-out infinite}
+  @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ember</h1>
+  <div class="sub">Gauntlet loop — builder + harsh critic per piece, looping until ours wins blind.</div>
+  <div class="meta">
+    <span><span class="dot"></span><b id="phase">…</b></span>
+    <span>Round <b id="round">0</b></span>
+    <span>Updated <b id="updated">…</b></span>
+    <span><b id="wonCount">0</b>/<b id="total">0</b> pieces won</span>
+  </div>
+  <div class="bar" id="bar"></div>
+
+  <table>
+    <thead><tr><th style="width:30%">Piece</th><th style="width:14%">Status</th><th style="width:9%">Round</th><th>Biggest remaining gap</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <h2>Log</h2>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+async function tick(){
+  try{
+    const r = await fetch('progress.json?t='+Date.now());
+    const d = await r.json();
+    document.getElementById('phase').textContent   = d.phase;
+    document.getElementById('round').textContent   = d.round;
+    document.getElementById('updated').textContent = new Date(d.updated).toLocaleTimeString();
+    document.getElementById('total').textContent   = d.pieces.length;
+    document.getElementById('wonCount').textContent= d.pieces.filter(p=>p.status==='won').length;
+
+    document.getElementById('bar').innerHTML = d.bar.map(b=>
+      `<div class="barcard">Bar · <b>${b.name}</b> — ${b.for}<br><a href="${b.url}" target="_blank">${b.url}</a></div>`).join('');
+
+    document.getElementById('rows').innerHTML = d.pieces.map(p=>
+      `<tr><td><b>${p.name}</b></td>
+           <td><span class="pill s-${p.status}">${p.status}</span></td>
+           <td class="mono">${p.round||'—'}</td>
+           <td class="gap">${p.gap||'—'}</td></tr>`).join('');
+
+    document.getElementById('log').innerHTML = d.log.slice().reverse().map(l=>
+      `<div><span class="t mono">${l.t}</span>${l.msg}</div>`).join('');
+  }catch(e){}
+}
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

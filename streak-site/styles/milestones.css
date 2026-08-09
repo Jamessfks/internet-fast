@@ -1,0 +1,636 @@
+/* Ember — milestones, calendar, history.
+   Opal's grammar: near-black plates, one huge tight headline, enormous negative
+   space, and exactly one warm thing on screen. Reached milestones are the only
+   objects allowed to glow; everything unearned stays cool and quiet so the glow
+   still means something. Warmth is derived from the ember ramp via color-mix, so
+   no colour here exists outside tokens.css. */
+
+.ms {
+  --cell-gap: 2.5px;
+  --cell-max: 14px;      /* keeps the calendar a texture, never a slab */
+  --gem-min: 22px;       /* Spark, day 1 */
+  --gem-max: 50px;       /* Everburn, day 1,000 */
+  --gem-col: 56px;
+  padding: 84px 0 96px;
+}
+.milestones-mount { display: block; }
+
+/* ---------- section head ---------- */
+.ms .ms-head {
+  max-width: var(--shell);
+  margin: 0 auto 44px;
+  padding: 0 22px;
+}
+.ms .ms-head .label { margin-bottom: 14px; }
+.ms .ms-t {
+  font-size: var(--t-h2);
+  max-width: 15ch;
+  color: var(--ink);
+}
+
+/* ---------- layout ---------- */
+.ms .ms-grid {
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+.ms .ms-col { display: grid; gap: 44px; min-width: 0; }
+
+.ms .blk {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 26px 18px 24px;
+  min-width: 0;
+}
+.ms .blk-h { margin-bottom: 22px; }
+.ms .blk-h .label { margin-bottom: 9px; }
+.ms .blk-t {
+  font-size: var(--t-h3);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.ms .blk-s {
+  margin-top: 6px;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   1. THE LADDER
+   ============================================================ */
+.ms .ladder { list-style: none; }
+
+/* --i (0-14) is stamped on the <li>; every stone on the road is sized from it,
+   earned or not, so the ladder shows you that later rungs cost more before you
+   read a single digit. --gs also tells the spine where each stone starts and
+   ends, so the road stays threaded as the stones grow. */
+.ms .rung {
+  --i: 0;
+  --gs: calc(var(--gem-min) + (var(--gem-max) - var(--gem-min)) * var(--i) / 14);
+  --pad: 9px;
+  --facet: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gem-col) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  padding: var(--pad) 0;
+}
+.ms .rung.is-far { --pad: 7px; }
+
+/* The spine — the road itself, drawn in two pieces per rung so it threads
+   exactly between one stone and the next. Warm behind ground you've covered,
+   fading to cold at the milestone you haven't reached yet. */
+.ms .rung::before, .ms .rung::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--gem-col) / 2 - 1px);
+  width: 2px;
+  background: var(--line-strong);
+}
+.ms .rung::before { top: 0; height: var(--pad); }
+.ms .rung::after { top: calc(var(--pad) + var(--gs)); bottom: 0; }
+.ms .rung:first-child::before, .ms .rung:last-child::after { display: none; }
+
+.ms .rung.is-lit::before, .ms .rung.is-lit::after {
+  background: color-mix(in srgb, var(--e-500) 58%, transparent);
+}
+.ms .rung.is-next::before {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--e-500) 58%, transparent), var(--line-strong));
+}
+
+/* --- the stone ---
+   Four cuts, escalating. A soft coal (0) you could close your hand around, a
+   six-sided stone (1), an eight-sided one (2), and a twelve-facet brilliant (3).
+   The silhouette is a clip-path, which also clips the pseudo-elements — so the
+   facet wedges and the inner table are cut to the same outline for free, and
+   drop-shadow follows the real shape instead of a bounding box. */
+.ms .gem {
+  position: relative;
+  width: var(--gs); height: var(--gs);
+  justify-self: center;
+  flex: none;
+}
+.ms .gem-body {
+  position: absolute; inset: 0;
+  background: var(--bg-raise);
+}
+.ms .gem[data-cut="0"] .gem-body { border-radius: 44% 44% 47% 47% / 47% 47% 43% 43%; }
+.ms .gem[data-cut="1"] .gem-body {
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+.ms .gem[data-cut="2"] .gem-body {
+  clip-path: polygon(50% 0%, 85% 15%, 100% 50%, 85% 85%,
+                     50% 100%, 15% 85%, 0% 50%, 15% 15%);
+}
+.ms .gem[data-cut="3"] .gem-body {
+  clip-path: polygon(50% 0%, 75% 6.7%, 93.3% 25%, 100% 50%, 93.3% 75%, 75% 93.3%,
+                     50% 100%, 25% 93.3%, 6.7% 75%, 0% 50%, 6.7% 25%, 25% 6.7%);
+}
+
+/* Crown facets — hard-edged wedges, one pair per side of the cut. The wedge
+   geometry comes from the cut; the two wedge colours come from the state, so an
+   unearned stone gets cool structural facets instead of warm ones. Ember stays
+   the only warm thing, and only on stones you've actually earned. */
+.ms .gem-body::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: var(--facet);
+  background: repeating-conic-gradient(from var(--fa, 0deg) at 50% 45%,
+    var(--facet-a, transparent) 0deg var(--fw, 30deg),
+    var(--facet-b, transparent) var(--fw, 30deg) calc(var(--fw, 30deg) * 2));
+  pointer-events: none;
+}
+.ms .gem[data-cut="1"] { --fa: 30deg;   --fw: 30deg; }    /* 6 facets */
+.ms .gem[data-cut="2"] { --fa: 22.5deg; --fw: 22.5deg; }  /* 8 */
+.ms .gem[data-cut="3"] { --fa: 15deg;   --fw: 15deg; }    /* 12 */
+
+/* The table — the flat face on top of a cut stone. It has to be opaque: the
+   facet wedges all converge on the centre, and without a face covering that
+   convergence the stone reads as a pinwheel rather than a gem. Leaving only the
+   outer band of wedges visible is exactly the crown of a real cut. */
+.ms .gem-body::after {
+  content: '';
+  position: absolute; inset: 26%;
+  border-radius: inherit;
+  clip-path: inherit;
+  background: var(--table-bg, transparent);
+  pointer-events: none;
+}
+.ms .gem[data-cut="2"] .gem-body::after { inset: 24%; }
+.ms .gem[data-cut="3"] .gem-body::after { inset: 21%; }
+/* a coal has no table — just a hot core that bleeds into the body */
+.ms .gem[data-cut="0"] .gem-body::after { inset: 17%; filter: blur(1.5px); }
+
+/* the halo the stone throws into the near-black — grows with the tier */
+.ms .gem::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--gs) * -0.4);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--e-500) 34%, transparent) 12%, transparent 62%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* reached — the only objects on the plate allowed to glow */
+.ms .rung.is-lit {
+  --facet-a: color-mix(in srgb, var(--e-50) 36%, transparent);
+  --facet-b: color-mix(in srgb, var(--e-700) 58%, transparent);
+  --table-bg: radial-gradient(circle at 36% 26%,
+    color-mix(in srgb, var(--e-50) 94%, transparent) 0%,
+    color-mix(in srgb, var(--e-400) 97%, transparent) 54%,
+    color-mix(in srgb, var(--e-600) 94%, transparent) 100%);
+}
+.ms .rung.is-lit .gem-body {
+  background: var(--ember-grad);
+  filter: drop-shadow(0 0 calc(var(--gs) * .16)
+    color-mix(in srgb, var(--e-500) 52%, transparent));
+}
+.ms .rung.is-lit .gem::before { opacity: calc(.26 + var(--i) * .05); }
+.ms .rung.is-lit .gem[data-cut="1"] { --facet: .5; }
+.ms .rung.is-lit .gem[data-cut="2"] { --facet: .62; }
+.ms .rung.is-lit .gem[data-cut="3"] { --facet: .74; }
+
+/* the stone you lit most recently is still hot */
+.ms .rung.is-lit.is-latest .gem-body {
+  filter: drop-shadow(0 0 calc(var(--gs) * .3)
+    color-mix(in srgb, var(--e-400) 72%, transparent));
+}
+.ms .rung.is-lit.is-latest .gem::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  box-shadow: var(--ember-glow);
+  pointer-events: none;
+}
+
+/* next — cold stone, rimmed in heat, about to catch */
+.ms .rung.is-next {
+  --facet: .26;
+  --facet-a: color-mix(in srgb, var(--ink) 20%, transparent);
+  --facet-b: transparent;
+  --table-bg: linear-gradient(155deg,
+    color-mix(in srgb, var(--e-700) 52%, var(--bg-raise)),
+    color-mix(in srgb, var(--e-700) 16%, var(--bg-raise)));
+}
+.ms .rung.is-next .gem-body {
+  background: linear-gradient(143deg,
+    color-mix(in srgb, var(--ink) 20%, var(--bg-raise)) 0%,
+    color-mix(in srgb, var(--ink) 6%, var(--bg)) 100%);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--e-400) 95%, transparent));
+}
+.ms .rung.is-next .gem::before { opacity: .62; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms .rung.is-next .gem::before { animation: ms-breathe 3.6s var(--ease) infinite; }
+}
+@keyframes ms-breathe {
+  0%, 100% { opacity: .5;  transform: scale(.9); }
+  50%      { opacity: .95; transform: scale(1.06); }
+}
+
+/* not yet — a dark stone, cut but unlit. Same silhouette, no fire. */
+.ms .rung.is-far {
+  /* No wedges out here. Radiating facets on a near-black stone turn into
+     spokes and the thing reads as a gear; the silhouette on its own already
+     says hexagon, octagon, brilliant. All an unlit stone needs is a top face
+     catching a little light. */
+  --facet: 0;
+  --table-bg: linear-gradient(155deg,
+    color-mix(in srgb, var(--ink) 11%, transparent), transparent 78%);
+}
+/* A hard light-to-dark rake across the stone: with no facets to draw, this is
+   what separates an octagon from a brilliant at 50px on a near-black card. */
+.ms .rung.is-far .gem-body {
+  background: linear-gradient(143deg,
+    color-mix(in srgb, var(--ink) 22%, var(--bg-raise)) 0%,
+    color-mix(in srgb, var(--ink) 10%, var(--bg-raise)) 44%,
+    color-mix(in srgb, var(--ink) 2%, var(--bg)) 100%);
+}
+
+/* --- rung text --- */
+.ms .rung-body { display: grid; min-width: 0; }
+.ms .rung-name {
+  font-size: 15px; font-weight: 650;
+  letter-spacing: -.02em;
+  color: var(--ink-2);
+  line-height: 1.25;
+}
+.ms .rung-days {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  letter-spacing: .01em;
+}
+.ms .rung-line {
+  margin-top: 4px;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--ink-3);
+  max-width: 34ch;
+}
+.ms .rung.is-lit  .rung-name { color: var(--ink); }
+.ms .rung.is-next .rung-name { color: var(--e-200); font-size: 16.5px; }
+.ms .rung.is-next .rung-line { color: var(--ink-2); }
+.ms .rung.is-far  .rung-name { font-size: 13.5px; color: var(--ink-3); }
+.ms .rung.is-far  .rung-days { font-size: 11px; color: var(--ink-3); }
+
+.ms .rung-meta {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  gap: 1px;
+  padding-top: 2px;
+}
+.ms .rung-meta-n {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--ink-3);
+}
+.ms .rung-meta-s { font-size: 11px; color: var(--ink-3); }
+/* only the milestone you're actually walking toward gets heat */
+.ms .rung.is-next .rung-meta-n { color: var(--e-400); font-size: 14px; letter-spacing: -.02em; }
+.ms .rung.is-next .rung-meta-s { color: var(--ink-3); }
+
+/* --- progress toward the next one --- */
+.ms .rung-prog {
+  grid-column: 2 / -1;
+  margin-top: 9px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ms .rung-prog i {
+  display: block; height: 100%;
+  border-radius: inherit;
+  background: var(--ember-grad);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--e-500) 45%, transparent);
+}
+.ms .rung-prog-t {
+  grid-column: 2 / -1;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   2. THE CALENDAR
+   ============================================================ */
+/* The grid is sized to fit at every width this ships at, so this scroller is a
+   last-resort safety net. Every part of the scrollbar is declared, including the
+   track and corner: leaving the track to the platform put a light-grey bar
+   across an otherwise near-black card at 320px. */
+.ms .heat-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.ms .heat-scroll::-webkit-scrollbar { height: 4px; background: transparent; }
+.ms .heat-scroll::-webkit-scrollbar-track,
+.ms .heat-scroll::-webkit-scrollbar-track-piece,
+.ms .heat-scroll::-webkit-scrollbar-corner { background: transparent; border: 0; }
+.ms .heat-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--r-pill);
+}
+
+.ms .heat-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  row-gap: 5px;
+}
+.ms .heat-wd {
+  grid-column: 1; grid-row: 2;
+  list-style: none;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: var(--cell-gap);
+  align-items: center;
+  font-size: 10px;
+  color: var(--ink-3);
+  line-height: 1;
+}
+.ms .heat-mo {
+  grid-column: 2; grid-row: 1;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(26, minmax(7px, 1fr));
+  gap: var(--cell-gap);
+  max-width: calc(26 * var(--cell-max) + 25 * var(--cell-gap));
+  font-size: 10px;
+  color: var(--ink-3);
+  line-height: 1;
+}
+.ms .hm-m { white-space: nowrap; justify-self: start; }
+.ms .hm-m.at-end { justify-self: end; }
+
+.ms .heat-grid {
+  grid-column: 2; grid-row: 2;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(26, minmax(7px, 1fr));
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: var(--cell-gap);
+  max-width: calc(26 * var(--cell-max) + 25 * var(--cell-gap));
+}
+
+.ms .cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 2.5px;
+  background: var(--surface);
+  position: relative;
+}
+.ms .cell.is-empty { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.ms .cell.is-future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); opacity: .4; }
+
+/* Clean days bank heat the deeper into a run they sit — a bed of coals, not a
+   sheet of flame. Deliberately kept below the milestone gems: the calendar is
+   evidence, the gems are the reward, and only one of them gets to be the
+   brightest thing on the page. */
+.ms .cell.is-clean { background: var(--surface-2); }
+.ms .cell.is-clean.l1 { background: color-mix(in srgb, var(--e-700) 30%, var(--bg-raise)); }
+.ms .cell.is-clean.l2 { background: color-mix(in srgb, var(--e-600) 46%, var(--bg-raise)); }
+.ms .cell.is-clean.l3 { background: color-mix(in srgb, var(--e-500) 56%, var(--bg-raise)); }
+.ms .cell.is-clean.l4 { background: color-mix(in srgb, var(--e-400) 76%, var(--bg-raise)); }
+
+/* a day a streak ended: struck, not red. A mark in the record, not an error. */
+.ms .cell.is-relapse {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ms .cell.is-relapse::after {
+  content: '';
+  position: absolute; inset: 1px;
+  background: linear-gradient(135deg,
+    transparent calc(50% - .7px), var(--ink-3) calc(50% - .7px),
+    var(--ink-3) calc(50% + .7px), transparent calc(50% + .7px));
+  border-radius: inherit;
+}
+
+.ms .heat-key {
+  list-style: none;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.ms .heat-key-scale, .ms .heat-key-item { display: flex; align-items: center; gap: 5px; }
+.ms .heat-key .cell { width: 10px; height: 10px; flex: none; }
+
+/* ============================================================
+   3. THE RECORD
+   ============================================================ */
+/* best-ever gets the whole row until there's genuinely space for three across:
+   it is the number this section exists to defend. */
+.ms .stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ms .stat-hero { grid-column: 1 / -1; }
+.ms .stat {
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 16px 14px 14px;
+  min-width: 0;
+}
+.ms .stat-n {
+  font-size: 34px;
+  line-height: .9;
+  color: var(--ink);
+}
+.ms .stat-u {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+/* the number that can never fall — give it the flame */
+.ms .stat-hero {
+  border-color: color-mix(in srgb, var(--e-500) 30%, transparent);
+  background:
+    radial-gradient(120% 130% at 0% 0%,
+      color-mix(in srgb, var(--e-500) 13%, transparent), transparent 62%),
+    var(--bg-raise);
+}
+.ms .stat-hero .stat-n {
+  background: var(--ember-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ms .stat-hero .stat-u { color: var(--e-200); }
+
+.ms .stats-note {
+  font-size: var(--t-xs);
+  line-height: 1.6;
+  color: var(--ink-3);
+  border-left: 2px solid color-mix(in srgb, var(--e-500) 45%, transparent);
+  padding-left: 12px;
+  margin-bottom: 22px;
+  max-width: 46ch;
+}
+
+.ms .att-empty {
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin-bottom: 18px;
+  max-width: 52ch;
+}
+
+.ms .atts { list-style: none; display: grid; gap: 4px; }
+.ms .att {
+  padding: 13px 14px;
+  border-radius: var(--r);
+  border: 1px solid transparent;
+  background: var(--bg-raise);
+}
+.ms .att-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ms .att-len {
+  font-size: 16px; font-weight: 700;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.ms .att-n { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.ms .att-tag {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--e-400);
+  white-space: nowrap;
+}
+.ms .att-tag-quiet { color: var(--ink-3); }
+
+.ms .att-track {
+  display: block;
+  height: 3px;
+  margin: 10px 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ms .att-track i {
+  display: block; height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--e-500) 40%, var(--ink-4));
+}
+.ms .att-when { font-size: 11.5px; color: var(--ink-3); }
+.ms .att-note {
+  margin-top: 9px;
+  font-size: var(--t-xs);
+  line-height: 1.55;
+  color: var(--ink-2);
+  border-left: 1px solid var(--line-strong);
+  padding-left: 10px;
+}
+.ms .att-note-best { border-color: color-mix(in srgb, var(--e-500) 50%, transparent); color: var(--e-200); }
+
+.ms .att.is-live {
+  border-color: color-mix(in srgb, var(--e-500) 26%, transparent);
+  background:
+    radial-gradient(140% 160% at 100% 0%,
+      color-mix(in srgb, var(--e-500) 10%, transparent), transparent 60%),
+    var(--bg-raise);
+}
+.ms .att.is-live .att-track i {
+  background: var(--ember-grad);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--e-500) 40%, transparent);
+}
+.ms .att.is-best .att-track i { background: color-mix(in srgb, var(--e-500) 62%, var(--ink-4)); }
+
+.ms .att-more {
+  margin-top: 14px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px; font-weight: 600;
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.ms .att-more:hover { background: var(--surface-2); color: var(--ink); }
+.ms .att-more:focus-visible { outline: 2px solid var(--e-400); outline-offset: 3px; }
+
+/* ============================================================
+   narrow phones — 26 columns have to fit inside 320px without a scrollbar
+   cutting a light bar across a near-black card, so the weekday gutter goes
+   and the gaps tighten. The 7px cell floor stays: below that a struck-through
+   restart cell stops being distinguishable from an untracked one.
+   ============================================================ */
+@media (max-width: 400px) {
+  .ms { --cell-gap: 2px; }
+  .ms .heat-wd { display: none; }
+  .ms .heat-body { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .ms .heat-mo, .ms .heat-grid { grid-column: 1; }
+}
+
+/* ============================================================
+   wider viewports — the road runs down one side, the evidence the other
+   ============================================================ */
+@media (min-width: 600px) {
+  .ms {
+    --cell-gap: 3px;
+    --gem-min: 26px;
+    --gem-max: 64px;
+    --gem-col: 72px;
+  }
+  .ms .blk { padding: 30px 26px 28px; }
+  .ms .heat-body { column-gap: 8px; }
+  .ms .heat-wd { font-size: 10.5px; }
+  .ms .stat-n { font-size: 40px; }
+  .ms .stats { gap: 12px; }
+  .ms .att { padding: 15px 18px; }
+}
+
+@media (min-width: 900px) {
+  .ms { padding: 104px 0 120px; }
+  .ms .ms-head { margin-bottom: 56px; }
+  .ms .ms-grid { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 40px; }
+  .ms .ms-col { gap: 40px; }
+  /* --pad, never padding: the spine segments are measured from it */
+  .ms .rung { --pad: 10px; }
+  .ms .rung.is-far { --pad: 8px; }
+}
+
+@media (min-width: 1100px) {
+  .ms .ms-grid { gap: 56px; }
+  .ms .ms-col { gap: 48px; }
+  .ms .blk { padding: 34px 30px 30px; }
+  .ms .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .ms .stat-hero { grid-column: auto; }
+  .ms .stat-hero .stat-n { font-size: 48px; }
+}
+
+/* one column, no side-by-side ladder: give the hero stat the full row back */
+@media (min-width: 620px) and (max-width: 899px) {
+  .ms .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ms .stat-hero { grid-column: auto; }
+}
