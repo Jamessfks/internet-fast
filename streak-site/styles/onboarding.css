@@ -1,0 +1,549 @@
+/* Ember — onboarding & first run.
+   Opal's cinematic hero (enormous negative space, one huge tight-tracked
+   headline, a live counter in a glass pill, one call to action) wrapped around
+   Duolingo's course picker — except the tiles are habits you're quitting, and
+   you may pick as many as you like.
+
+   Every colour here comes from tokens.css. Where an alpha is needed, it is
+   derived from a token with color-mix and always preceded by a flat token
+   fallback, so nothing is invented and nothing disappears on older engines. */
+
+/* ---------------------------------------------------------------- shell */
+
+/* The dialog is itself the scroller, not a wrapper around one: focus lands on
+   .ob when it opens, so Space and PageDown must scroll it straight away. */
+.ob {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color-scheme: dark;                 /* native date picker matches the canvas */
+}
+.ob:focus { outline: none; }
+
+/* the two soft light sources the body normally supplies, re-lit above the overlay */
+.ob-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 620px at 50% -10%, color-mix(in srgb, var(--e-500) 17%, transparent), transparent 62%),
+    radial-gradient(760px 560px at 88% 6%,  color-mix(in srgb, var(--cool) 8%, transparent),   transparent 60%);
+}
+
+.ob [hidden] { display: none !important; }
+
+.ob-scroll {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 0 22px;
+  position: relative;
+  z-index: 1;
+}
+.ob-shell {
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding-bottom: clamp(40px, 7vh, 72px);
+}
+
+/* ---------------------------------------------------------------- hero */
+
+/* Short on purpose: the hero shares the first screen with the tile grid, because
+   "quit several things at once" has to be shown, not claimed. */
+.ob-hero {
+  text-align: center;
+  padding: clamp(18px, 2.6vh, 34px) 0 0;
+}
+.ob-eyebrow { color: var(--ink-3); margin-bottom: clamp(18px, 3vh, 28px); }
+
+.ob-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(14px, 2vh, 22px);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.ob-brand svg { display: block; }
+
+.ob-h1 {
+  /* --t-hero tops out at 132px and bottoms out at 56px; 56px on a 375px screen
+     costs a whole extra line and pushes the grid off the fold. */
+  font-size: clamp(44px, 9vw, 132px);
+  max-width: 15ch;
+  margin: 0 auto;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.ob-h1 span { display: block; }
+.ob-em { font-style: normal; }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .ob-em {
+    background: var(--ember-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.ob-lede {
+  margin: clamp(15px, 2.2vh, 24px) auto 0;
+  max-width: 48ch;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.ob-lede-sm { font-size: clamp(15px, 1.1vw, 16.5px); max-width: 54ch; }
+
+.ob-trust {
+  margin: clamp(10px, 1.4vh, 14px) auto 0;
+  max-width: 44ch;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--ink-4);
+}
+
+/* ------------------------------------------------------ add-only header */
+
+.ob-head {
+  position: relative;
+  text-align: center;
+  padding: clamp(46px, 7vh, 76px) 0 clamp(4px, 1vh, 12px);
+}
+/* add-mode has a real header above it, so step 1 needs a little more air */
+.ob[data-mode="add"] .ob-sec-pick { margin-top: clamp(24px, 4vh, 42px); }
+.ob-h2 { font-size: var(--t-h1); max-width: 18ch; margin: 12px auto 0; text-wrap: balance; }
+.ob-x {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 0;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.ob-x svg { width: 20px; height: 20px; }
+.ob-x:hover { background: var(--surface-2); color: var(--ink); }
+
+/* -------------------------------------------------------------- section */
+
+.ob-sec {
+  margin-top: clamp(52px, 9vh, 104px);
+  text-align: center;
+}
+/* step 1 rides right under the hero so the grid clears the fold */
+.ob-sec-pick { margin-top: clamp(16px, 2.2vh, 26px); }
+.ob-step { color: var(--ink-4); }
+.ob-h3 {
+  margin-top: 12px;
+  font-size: var(--t-h2);
+  font-weight: 700;
+  letter-spacing: var(--track-tight);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- grid */
+
+.ob-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: clamp(12px, 1.6vh, 18px);
+  text-align: left;
+}
+.ob-cell { position: relative; min-width: 0; }
+
+.ob-tile {
+  --tint: var(--e-400);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 17px 10px 15px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  text-align: center;
+  transition:
+    background var(--d-fast) var(--ease),
+    border-color var(--d-fast) var(--ease),
+    color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease-back);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ob-tile:hover { background: var(--surface-2); border-color: var(--line-strong); transform: translateY(-2px); }
+}
+.ob-tile:active { transform: scale(.97); }
+
+.ob-ico {
+  width: 46px; height: 46px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 15px;
+  font-size: 23px;
+  line-height: 1;
+  background: var(--surface-2);
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  border: 1px solid var(--line);
+  border-color: color-mix(in srgb, var(--tint) 26%, transparent);
+  transition: background var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease);
+}
+.ob-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ob-check {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 20px; height: 20px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--ember-grad);
+  color: var(--bg);
+  opacity: 0;
+  transform: scale(.5);
+  transition: opacity var(--d-fast) var(--ease), transform var(--d-fast) var(--ease-back);
+}
+.ob-check svg { width: 14px; height: 14px; }
+
+.ob-tile[aria-pressed="true"] {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  border-color: color-mix(in srgb, var(--e-400) 55%, transparent);
+  color: var(--ink);
+}
+.ob-tile[aria-pressed="true"] .ob-ico {
+  background: color-mix(in srgb, var(--tint) 26%, transparent);
+  border-color: color-mix(in srgb, var(--tint) 50%, transparent);
+}
+.ob-tile[aria-pressed="true"] .ob-check { opacity: 1; transform: scale(1); }
+
+.ob-tile[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.ob-tile[aria-disabled="true"]:hover { background: var(--surface); border-color: var(--line); transform: none; }
+.ob-tag {
+  position: absolute;
+  top: 9px; right: 9px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* the free-text escape hatch: a full-width rail under the grid, so the preset
+   grid always ends on a clean row instead of orphaning a thirteenth tile */
+.ob-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: var(--r);
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease);
+}
+.ob-add:hover { background: var(--surface); color: var(--ink-2); }
+.ob-add[aria-expanded="true"] { border-style: solid; background: var(--surface); color: var(--ink); }
+.ob-add-ico { font-size: 17px; line-height: 1; }
+
+/* --------------------------------------------------------------- panels */
+
+.ob-panel {
+  max-width: 520px;
+  margin: 14px auto 0;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.ob-panel-when { margin-top: 18px; }
+.ob-field + .ob-field { margin-top: 18px; }
+.ob-field .label { display: block; margin-bottom: 9px; color: var(--ink-3); }
+
+.ob-input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: var(--r-sm);
+  background: var(--bg-raise);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 16px;                    /* 16px keeps iOS from zooming on focus */
+  letter-spacing: -.01em;
+  transition: border-color var(--d-fast) var(--ease);
+}
+.ob-input::placeholder { color: var(--ink-4); }
+.ob-input:hover { border-color: var(--line-strong); }
+.ob-input:focus { border-color: var(--e-400); }
+/* only the UA's non-keyboard ring is suppressed — the token :focus-visible ring stays */
+.ob-input:focus:not(:focus-visible) { outline: none; }
+.ob-input[aria-invalid="true"] { border-color: var(--bad); }
+.ob-date { max-width: 220px; }
+
+.ob-inline { display: flex; gap: 8px; align-items: stretch; }
+.ob-inline .ob-input { flex: 1 1 auto; min-width: 0; }
+.ob-inline-btn { flex: none; padding: 12px 20px; font-size: 14.5px; }
+
+.ob-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.ob-icons button {
+  height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 19px;
+  line-height: 1;
+  transition: background var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease);
+}
+.ob-icons button:hover { background: var(--surface-2); }
+.ob-icons button[aria-checked="true"] {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  border-color: color-mix(in srgb, var(--e-400) 60%, transparent);
+}
+
+/* ------------------------------------------------------------ when/date */
+
+.ob-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-top: clamp(20px, 3vh, 28px);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+.ob-seg button {
+  padding: 11px 20px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--ink-3);
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.ob-seg button:hover { color: var(--ink-2); }
+.ob-seg button[aria-checked="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.ob-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ob-quick button {
+  padding: 9px 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease);
+}
+.ob-quick button:hover { background: var(--surface-2); border-color: var(--line-strong); }
+
+.ob-hint { margin-top: 12px; font-size: var(--t-xs); line-height: 1.5; color: var(--ink-4); }
+.ob-hint-empty { margin: 6px 0 0; }
+
+.ob-disclose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.ob-disclose:hover { color: var(--ink); }
+.ob-caret {
+  display: inline-block;
+  font-size: 15px;
+  color: var(--ink-3);
+  transition: transform var(--d-fast) var(--ease);
+}
+.ob-disclose[aria-expanded="true"] .ob-caret { transform: rotate(90deg); }
+
+.ob-per { margin-top: 4px; }
+.ob-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ob-row-ico {
+  --tint: var(--e-400);
+  width: 30px; height: 30px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  font-size: 15px;
+  background: var(--surface-2);
+  background: color-mix(in srgb, var(--tint) 16%, transparent);
+}
+.ob-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ob-row-date { flex: none; width: 150px; padding: 9px 10px; font-size: 14px; }
+
+/* -------------------------------------------------------------- privacy */
+
+.ob-privacy {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  max-width: 62ch;
+  margin: clamp(46px, 8vh, 88px) auto 0;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: var(--t-xs);
+  line-height: 1.6;
+  color: var(--ink-3);
+  text-align: left;
+}
+.ob-privacy-ico { flex: none; color: var(--ink-4); }
+.ob-privacy-ico svg { width: 20px; height: 20px; display: block; }
+
+/* ----------------------------------------------------------------- dock */
+
+.ob-dock {
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;                   /* pinned low even when the content is short */
+  width: 100%;
+  z-index: 2;
+  border-width: 1px 0 0;
+  padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+}
+/* Content must fade out before it reaches the bar. Without this, whatever
+   happens to sit at the fold gets sliced in half and shows through the glass —
+   a headline cut across the middle reads as a rendering bug, not as chrome. */
+.ob-dock::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 100%;
+  height: 76px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 24%, transparent);
+}
+.ob-dock-in {
+  max-width: var(--shell);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ob-summary {
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  letter-spacing: -.01em;
+  min-width: 0;
+}
+.ob-dock-actions { display: flex; gap: 8px; flex: none; }
+.ob-go[aria-disabled="true"] { opacity: .4; box-shadow: none; }
+.ob-go:not([aria-disabled="true"]) { box-shadow: 0 10px 34px color-mix(in srgb, var(--e-500) 30%, transparent), var(--ember-glow); }
+
+.ob-err {
+  max-width: var(--shell);
+  margin: 0 auto;
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: var(--bad);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--d-fast) var(--ease), padding-top var(--d-fast) var(--ease);
+}
+.ob-err.is-on { max-height: 4em; padding-top: 8px; }
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 620px) {
+  .ob-scroll { padding: 0 18px; }
+  .ob-seg { display: flex; flex-direction: column; width: 100%; border-radius: var(--r); }
+  .ob-seg button { border-radius: var(--r-sm); text-align: left; padding: 13px 16px; }
+  .ob-panel { padding: 16px; }
+  .ob-date { max-width: 100%; }
+  .ob-row { flex-wrap: wrap; }
+  .ob-row-name { flex: 1 1 120px; }
+  .ob-row-date { width: 100%; order: 3; }
+
+  .ob-dock { padding: 11px 18px calc(11px + env(safe-area-inset-bottom)); }
+  .ob-dock-in { flex-direction: column; align-items: stretch; gap: 9px; }
+  .ob-summary { text-align: center; font-size: var(--t-xs); }
+  .ob-dock-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .ob-dock-actions .btn { width: 100%; padding: 15px 18px; }
+}
+
+@media (max-width: 400px) {
+  /* one wrapped line of subhead here costs a whole row of tiles off the fold */
+  .ob-lede { font-size: 14.5px; line-height: 1.45; }
+  .ob-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .ob-icons { grid-template-columns: repeat(4, 1fr); }
+  .ob-inline { flex-wrap: wrap; }
+  .ob-inline-btn { width: 100%; }
+}
+
+/* short viewports: the hero must not push the picker entirely off-screen */
+@media (max-height: 620px) and (min-width: 621px) {
+  .ob-hero { padding-top: clamp(36px, 7vh, 64px); }
+}
+
+/* No entrance animation on the hero. A fade-from-zero is the first thing to
+   stall in a throttled or backgrounded tab, and the one element that must never
+   be missing is the headline that explains the product. */
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-check { transition: none; }
+  .ob-tile:active { transform: none; }
+  .ob-err { transition: none; }
+}
