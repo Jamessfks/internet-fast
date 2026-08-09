@@ -1,6 +1,6 @@
 # Ember — quit many things at once
 
-**v1.0**
+**v1.0 · [Live](https://jamessfks.github.io/internet-fast/ember/) · [Complete guide](GUIDE.md)**
 
 A website for quitting bad habits. The centrepiece is a day-streak counter for
 days *without* the habit, with milestones, a humane relapse flow, and a

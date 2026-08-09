@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T03:25:11.724486+00:00",
+  "updated": "2026-08-09T07:07:29.492481+00:00",
   "round": 4,
-  "phase": "Round 4 \u2014 2 pieces now WIN a viewport each; mobile fold is the shared enemy",
+  "phase": "SHIPPED \u2014 v1.0 live at /ember/. Loop paused with the queue documented in GUIDE.md.",
   "bar": [
     {
       "name": "Opal",
@@ -277,6 +277,14 @@
     {
       "t": "08:34",
       "msg": "It found 2 robustness bugs while measuring: the count-up froze at '0' in a throttled tab, and a dismissed overlay could leave an invisible click-blocker. Both fixed."
+    },
+    {
+      "t": "09:00",
+      "msg": "MERGED to main and DEPLOYED. Ember 1.0 live at https://jamessfks.github.io/internet-fast/ember/ \u2014 Pages now builds both sites from one source of truth via Actions."
+    },
+    {
+      "t": "09:05",
+      "msg": "FINAL SCORE: 3 of 6 pieces beat the bar somewhere. Rail wins BOTH viewports; hero and relapse win desktop. Full guide + prioritised queue in GUIDE.md."
     }
   ]
 }
