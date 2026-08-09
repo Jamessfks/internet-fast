@@ -2,382 +2,368 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Internet Fast — ban your Mac's internet to break screen-time habits</title>
-<meta name="description" content="A minimalist macOS app that bans the entire computer's internet for a set time. Unlock early only by guessing a hidden number — and grind too hard and it scrambles.">
-<meta property="og:title" content="Internet Fast">
-<meta property="og:description" content="Ban your Mac's internet for 24 hours to reclaim your attention. Escape early only by guessing a hidden number.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ember &amp; Internet Fast — make relapsing inconvenient</title>
+<meta name="description" content="Two tools for quitting bad habits. Ember counts the days you didn't break, in your browser, with no account. Internet Fast bans your Mac's internet outright. Both are guarded by a number you're not allowed to see.">
+<meta name="theme-color" content="#050508">
+<meta property="og:title" content="Ember &amp; Internet Fast">
+<meta property="og:description" content="Count the days you didn't break — or ban the internet outright. Both guarded by a number you're not allowed to see.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0d16'/%3E%3Ccircle cx='16' cy='17' r='8' fill='none' stroke='%23ff6b6b' stroke-width='2.4'/%3E%3Cpath d='M16 17V12' stroke='%23ff6b6b' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='12' y='4' width='8' height='2.6' rx='1.3' fill='%235be0a0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050508'/%3E%3Cpath d='M16 5c1.6 4.8 6.4 6.2 6.4 11.7a6.4 6.4 0 1 1-12.8 0c0-2.6 1.3-4.1 2.4-5.4.3 1.2 1 2.1 1.9 2.6C13.2 11 14.2 7.6 16 5z' fill='%23ff8a2b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#06080f; --ink:#eaeefb; --mut:#9aa7c7; --dim:#6f7ea3;
-    --card:rgba(255,255,255,.035); --line:rgba(255,255,255,.09);
-    --red:#ff6b6b; --green:#5be0a0; --blue:#6b9bff;
-    --max:1120px;
+    --bg:#050508; --raise:#0a0b11;
+    --surface:rgba(255,255,255,.035); --surface-2:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+    --ink:#f4f5f9; --ink-2:#a8b0c4; --ink-3:#6f778c; --ink-4:#4a5164;
+    --e-200:#ffcf9a; --e-400:#ff9d4d; --e-500:#ff7a1a; --e-600:#e85d04;
+    --ember:linear-gradient(180deg,#ffc46b 0%,#ff8a2b 45%,#f2560a 100%);
+    --cool:#6b9bff; --good:#5be0a0;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    --r:14px; --r-lg:22px; --pill:999px;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --shell:1080px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
+  html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
   body{
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-    color:var(--ink); background:var(--bg);
-    background-image:
-      radial-gradient(1200px 760px at 78% -12%, rgba(91,140,255,.14), transparent 60%),
-      radial-gradient(1000px 700px at 8% 4%, rgba(255,107,107,.10), transparent 55%),
-      radial-gradient(1200px 900px at 50% 120%, rgba(91,224,160,.08), transparent 60%);
-    line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+    background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;overflow-x:clip;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(880px 620px at 50% -10%,rgba(255,122,26,.17),transparent 62%),
+      radial-gradient(720px 540px at 88% 12%,rgba(107,155,255,.07),transparent 60%),
+      radial-gradient(900px 700px at 6% 92%,rgba(255,122,26,.05),transparent 62%);
   }
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
-  .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  :focus-visible{outline:2px solid var(--e-400);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:var(--shell);margin:0 auto;padding:0 22px}
+  .mono{font-family:var(--mono)}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .eyebrow{
+    font-size:11.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);
+  }
 
   /* nav */
-  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
-      background:rgba(6,8,15,.72);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
-  .brand svg{width:26px;height:26px}
-  .navlinks{margin-left:auto;display:flex;gap:26px;align-items:center}
-  .navlinks a{color:var(--mut);font-size:14.5px;font-weight:500;transition:color .15s}
-  .navlinks a:hover{color:var(--ink)}
-  .ghbtn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#0a0d16;
-         padding:9px 16px;border-radius:11px;font-weight:600;font-size:14px;transition:transform .06s,opacity .15s}
-  .ghbtn:hover{opacity:.9}.ghbtn:active{transform:scale(.97)}
-  @media(max-width:720px){.navlinks a.hidesm{display:none}}
+  nav{position:sticky;top:0;z-index:60;padding:14px 22px;pointer-events:none}
+  .nav-in{
+    max-width:var(--shell);margin:0 auto;display:flex;align-items:center;gap:20px;
+    padding:10px 12px 10px 18px;border-radius:var(--pill);pointer-events:auto;
+    background:rgba(10,11,17,.66);border:1px solid var(--line);
+    backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
+  }
+  .brand{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:16.5px;letter-spacing:-.02em}
+  .nav-links{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .nav-links a{padding:9px 15px;border-radius:var(--pill);font-size:13.5px;font-weight:600;color:var(--ink-3);transition:color .16s,background .16s}
+  .nav-links a:hover{color:var(--ink);background:var(--surface)}
+  .nav-cta{background:var(--ember)!important;color:#1a0d02!important;font-weight:650!important}
+  @media(max-width:640px){.nav-hide{display:none}}
 
   /* hero */
-  header{padding:86px 0 60px}
-  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
-  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;
-           letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
-           border:1px solid var(--line);padding:7px 13px;border-radius:999px;background:var(--card)}
-  .eyebrow .pip{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-  h1{font-size:clamp(38px,5.4vw,60px);line-height:1.03;font-weight:800;letter-spacing:-.03em;margin:22px 0 0}
-  h1 .accent{background:linear-gradient(120deg,#ff8a8a,#ff6b6b);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lede{color:var(--mut);font-size:18.5px;margin-top:20px;max-width:33ch}
-  .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
-  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 22px;border-radius:13px;
-       font-weight:600;font-size:15.5px;transition:transform .06s,opacity .15s,background .15s}
-  .btn.primary{background:linear-gradient(180deg,#7aa2ff,#4f7ae6);color:#fff;box-shadow:0 12px 34px rgba(79,122,230,.32)}
-  .btn.ghost{border:1px solid var(--line);color:var(--ink);background:var(--card)}
-  .btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}
-  .metastrip{display:flex;gap:22px;margin-top:34px;flex-wrap:wrap;color:var(--dim);font-size:13.5px}
-  .metastrip b{color:var(--mut);font-weight:600}
+  header{padding:74px 0 40px;text-align:center}
+  h1{
+    font-size:clamp(42px,8.2vw,92px);font-weight:900;letter-spacing:-.045em;
+    line-height:.98;margin-top:20px;
+  }
+  h1 .warm{background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--ink-2);font-size:clamp(16.5px,2vw,20px);margin:22px auto 0;max-width:33ch;line-height:1.55}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:15px 26px;border-radius:var(--pill);font-weight:650;font-size:15.5px;letter-spacing:-.01em;transition:transform .12s var(--ease),filter .16s,background .16s;min-height:48px}
+  .btn:active{transform:scale(.98)}
+  .btn-p{background:var(--ember);color:#1a0d02;box-shadow:0 12px 38px rgba(255,122,26,.3)}
+  .btn-p:hover{filter:brightness(1.07)}
+  .btn-g{background:var(--surface);border:1px solid var(--line-2);color:var(--ink)}
+  .btn-g:hover{background:var(--surface-2)}
+  .facts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .fact{font-size:12.5px;color:var(--ink-3);border:1px solid var(--line);background:var(--surface);padding:7px 13px;border-radius:var(--pill)}
 
-  /* hero device */
-  .device{position:relative}
-  .device .glow{position:absolute;inset:-10% -6%;background:radial-gradient(closest-side,rgba(255,107,107,.20),transparent 70%);filter:blur(20px);z-index:-1}
-  .winbar{display:flex;align-items:center;gap:7px;padding:12px 14px;background:rgba(255,255,255,.04);
-          border:1px solid var(--line);border-bottom:none;border-radius:16px 16px 0 0}
-  .winbar i{width:11px;height:11px;border-radius:50%;display:inline-block}
-  .url{margin-left:12px;font-size:12px;color:var(--dim)}
-  .appcard{border:1px solid var(--line);border-radius:0 0 16px 16px;padding:32px 26px;text-align:center;
-           background:radial-gradient(700px 460px at 50% -20%,#16233f,#0a0e19 60%,#080b13);
-           box-shadow:0 40px 90px rgba(0,0,0,.5)}
-  .appcard .lab{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);font-weight:600}
-  .appcard h3{font-size:20px;margin-top:6px;font-weight:700}
-  .timelab{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:20px}
-  .timer{font-size:52px;font-weight:700;letter-spacing:-.02em;color:var(--red);margin:4px 0 2px}
-  .pill{font-size:12.5px;color:var(--mut)}
-  .pill .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);
-             box-shadow:0 0 10px var(--red);margin-right:7px;vertical-align:middle}
-  .fauxrow{display:flex;gap:10px;margin-top:22px}
-  .fauxin{flex:1;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--dim);font-size:13px;background:rgba(255,255,255,.04)}
-  .fauxbtn{border:none;border-radius:11px;padding:12px 16px;font-weight:600;color:#fff;background:linear-gradient(180deg,#7aa2ff,#4f7ae6)}
-  .stats{display:flex;gap:9px;margin-top:16px}
-  .stats div{flex:1;border:1px solid var(--line);border-radius:11px;padding:10px 4px;background:rgba(255,255,255,.04)}
-  .stats b{display:block;font-size:19px;font-weight:700}
-  .stats span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
-
-  /* sections */
+  /* section scaffold */
   section{padding:64px 0;border-top:1px solid rgba(255,255,255,.05)}
-  .sec-h{text-align:center;max-width:640px;margin:0 auto 44px}
-  .sec-h .kick{font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
-  .sec-h h2{font-size:clamp(28px,3.6vw,38px);font-weight:800;letter-spacing:-.02em;margin-top:12px}
-  .sec-h p{color:var(--mut);font-size:17px;margin-top:14px}
+  .sec-h{max-width:620px;margin:0 auto 40px;text-align:center}
+  .sec-h h2{font-size:clamp(27px,4vw,42px);font-weight:800;letter-spacing:-.03em;margin-top:12px;line-height:1.06}
+  .sec-h p{color:var(--ink-2);font-size:17px;margin-top:14px}
 
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  .feat{border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--card);transition:transform .18s,border-color .18s}
-  .feat:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.18)}
-  .feat .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;
-            background:rgba(107,155,255,.12);border:1px solid rgba(107,155,255,.28)}
-  .feat .ic svg{width:22px;height:22px;stroke:var(--blue)}
-  .feat h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
-  .feat p{color:var(--mut);font-size:15px;margin-top:9px}
+  /* product cards */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{
+    border:1px solid var(--line);border-radius:var(--r-lg);padding:30px 28px;
+    background:var(--surface);display:flex;flex-direction:column;
+    transition:border-color .2s,transform .2s var(--ease);
+  }
+  .card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .card.lead{
+    background:radial-gradient(600px 320px at 50% -30%,rgba(255,122,26,.13),transparent 70%),var(--surface);
+    border-color:rgba(255,157,77,.32);
+  }
+  .tag{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font-size:11.5px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:var(--pill)}
+  .tag-live{background:rgba(91,224,160,.14);color:var(--good);border:1px solid rgba(91,224,160,.32)}
+  .tag-mac{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 9px var(--good);animation:pulse 2s var(--ease) infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .card h3{font-size:26px;font-weight:800;letter-spacing:-.025em;margin-top:16px}
+  .card .sub{color:var(--ink-2);font-size:15.5px;margin-top:10px;flex:1}
+  .card ul{list-style:none;margin-top:18px;display:grid;gap:9px}
+  .card li{font-size:14.5px;color:var(--ink-2);display:flex;gap:10px;align-items:flex-start}
+  .card li::before{content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--e-500);margin-top:9px}
+  .card .go{margin-top:24px}
+
+  /* demo counter */
+  .demo{
+    margin-top:22px;border:1px solid var(--line);border-radius:var(--r);
+    background:radial-gradient(420px 240px at 50% -40%,#16233f,#0a0e19 62%,#07080f);
+    padding:26px 18px;text-align:center;
+  }
+  .demo .n{
+    font-family:var(--sans);font-size:clamp(52px,11vw,78px);font-weight:900;
+    letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fff 30%,#ffcf9a 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .demo .u{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-top:8px}
+  .demo .t{font-family:var(--mono);font-size:13px;color:var(--ink-2);margin-top:12px;font-variant-numeric:tabular-nums}
 
   /* mechanic */
-  .mech{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
-  .rulebox{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
-  .rulebox .hd{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mut);
-               display:flex;align-items:center;gap:9px}
-  .steps{padding:8px 8px 12px}
-  .step{display:flex;gap:14px;padding:14px 14px}
-  .step .n{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:14px;
-           background:rgba(255,107,107,.14);color:#ffb3b3;border:1px solid rgba(255,107,107,.3);font-family:'JetBrains Mono',monospace}
-  .step p{font-size:14.5px;color:var(--mut)}.step b{color:var(--ink);font-weight:600}
-  .formula{margin:14px;padding:14px 16px;border-radius:12px;background:rgba(107,155,255,.08);
-           border:1px solid rgba(107,155,255,.22);font-size:13.5px;color:#bcd0ff}
+  .mech{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+  .steps{display:grid;gap:14px}
+  .step{display:flex;gap:15px;border:1px solid var(--line);border-radius:var(--r);padding:17px 19px;background:var(--surface)}
+  .step b{flex:none;width:29px;height:29px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:600;background:rgba(255,122,26,.14);color:var(--e-200);border:1px solid rgba(255,122,26,.3)}
+  .step p{font-size:14.5px;color:var(--ink-2)}
+  .step p strong{color:var(--ink);font-weight:600}
+  .formula{margin-top:16px;padding:15px 17px;border-radius:var(--r);background:rgba(107,155,255,.07);border:1px solid rgba(107,155,255,.2);font-family:var(--mono);font-size:13px;color:#bcd0ff;line-height:1.7;overflow-x:auto}
 
-  /* demo */
-  .demo{border:1px solid var(--line);border-radius:18px;padding:26px;text-align:center;
-        background:radial-gradient(600px 400px at 50% -20%,#16233f,#0a0e19 60%,#080b13);box-shadow:0 30px 70px rgba(0,0,0,.45)}
-  .demo .tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);font-weight:600}
-  .demo input{width:100%;margin-top:16px;padding:13px;border-radius:12px;text-align:center;font-size:16px;
-              background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);outline:none;-webkit-appearance:none}
-  .demo input:focus{border-color:var(--blue)}
-  .demo button{width:100%;margin-top:10px;padding:13px;border:none;border-radius:12px;font-weight:650;font-size:15px;
-               color:#fff;background:linear-gradient(180deg,#7aa2ff,#4f7ae6);cursor:pointer}
-  .demo button:disabled{opacity:.45;cursor:not-allowed}
-  .dbanner{display:none;margin-top:16px;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.45);
-           color:#ffb3b3;border-radius:12px;padding:12px;font-size:13px;font-weight:650}
-  .dstats{display:flex;gap:9px;margin-top:16px}
-  .dstats div{flex:1;border:1px solid var(--line);border-radius:11px;padding:11px 4px;background:rgba(255,255,255,.04)}
-  .dstats b{display:block;font-size:21px;font-weight:700}
-  .dstats span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
-  .dmsg{min-height:18px;font-size:13px;font-weight:600;margin-top:12px}
+  /* try it */
+  .try{border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;background:var(--surface);text-align:center}
+  .try input{width:100%;max-width:260px;margin:0 auto;padding:13px;border-radius:var(--r);text-align:center;font-size:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);outline:none;display:block}
+  .try input:focus{border-color:var(--e-400)}
+  .try button{width:100%;max-width:260px;margin:10px auto 0;padding:13px;border-radius:var(--r);font-weight:650;color:#1a0d02;background:var(--ember);display:block;min-height:46px}
+  .try button:disabled{opacity:.45;cursor:not-allowed}
+  .try .msg{min-height:20px;font-size:13.5px;font-weight:600;margin-top:12px}
+  .try .stat{display:flex;gap:9px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .try .stat div{border:1px solid var(--line);border-radius:var(--r);padding:9px 14px;background:rgba(255,255,255,.04);min-width:88px}
+  .try .stat b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  .try .stat span{display:block;font-size:10px;color:var(--ink-3);margin-top:2px;letter-spacing:.08em}
 
   /* install */
-  .code{border:1px solid var(--line);border-radius:16px;background:#0b0f1a;overflow:hidden;max-width:760px;margin:0 auto}
-  .code .bar{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
-  .code .bar .cp{margin-left:auto;cursor:pointer;color:var(--mut);font-size:12.5px;border:1px solid var(--line);
-                 padding:5px 11px;border-radius:8px;transition:background .15s}
-  .code .bar .cp:hover{background:rgba(255,255,255,.06)}
-  .code pre{padding:20px;overflow-x:auto;font-size:14px;line-height:1.9}
-  .code .c-cmt{color:var(--dim)}.code .c-cmd{color:var(--green)}
-  .steps-n{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:820px;margin:34px auto 0}
-  .steps-n .s{text-align:center}
-  .steps-n .s .b{width:38px;height:38px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
-                 font-weight:700;background:var(--card);border:1px solid var(--line);font-family:'JetBrains Mono',monospace}
-  .steps-n .s p{font-size:13.5px;color:var(--mut)}
+  .code{border:1px solid var(--line);border-radius:var(--r);background:#0b0f1a;overflow:hidden;max-width:720px;margin:0 auto}
+  .code .bar{display:flex;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+  .code .cp{margin-left:auto;color:var(--ink-2);font-size:12px;border:1px solid var(--line);padding:5px 11px;border-radius:8px;transition:background .16s}
+  .code .cp:hover{background:rgba(255,255,255,.06)}
+  .code pre{padding:18px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.85}
+  .cmt{color:var(--ink-4)} .cmd{color:var(--good)}
 
-  /* caveats */
-  .notes{max-width:820px;margin:0 auto;display:grid;gap:14px}
-  .note{display:flex;gap:14px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card)}
-  .note .k{flex:none;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);
-           border:1px solid rgba(255,107,107,.3);background:rgba(255,107,107,.1);padding:4px 9px;border-radius:8px;height:fit-content}
-  .note p{font-size:14.5px;color:var(--mut)}.note b{color:var(--ink);font-weight:600}
+  /* honesty */
+  .notes{max-width:760px;margin:0 auto;display:grid;gap:12px}
+  .note{display:flex;gap:14px;border:1px solid var(--line);border-radius:var(--r);padding:17px 19px;background:var(--surface)}
+  .note .k{flex:none;font-family:var(--mono);font-size:11px;color:var(--e-200);background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.26);padding:4px 9px;border-radius:7px;height:fit-content}
+  .note p{font-size:14.5px;color:var(--ink-2)}
+  .note strong{color:var(--ink);font-weight:600}
 
-  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-size:14px}
-  footer .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+  footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--ink-4);font-size:13.5px}
+  footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  footer a{color:var(--ink-3)} footer a:hover{color:var(--ink-2)}
 
-  @media(max-width:860px){
-    .hero,.mech{grid-template-columns:1fr;gap:40px}
-    .grid3,.steps-n{grid-template-columns:1fr 1fr}
-    header{padding:54px 0 30px}
-  }
-  @media(max-width:560px){.grid3,.steps-n,.dstats,.stats{grid-template-columns:1fr}.dstats,.stats{flex-direction:column}}
+  @media(max-width:860px){.duo,.mech{grid-template-columns:1fr;gap:24px}header{padding:52px 0 28px}section{padding:52px 0}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<a class="sr" href="#main">Skip to content</a>
 
-<nav><div class="wrap">
-  <a class="brand" href="#top">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1526"/><circle cx="16" cy="17" r="8" fill="none" stroke="#ff6b6b" stroke-width="2.4"/><path d="M16 17V12" stroke="#ff6b6b" stroke-width="2.4" stroke-linecap="round"/><rect x="12" y="4" width="8" height="2.6" rx="1.3" fill="#5be0a0"/></svg>
-    Internet&nbsp;Fast
+<nav><div class="nav-in">
+  <a class="brand" href="#top" aria-label="Home">
+    <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+      <path d="M16 4c1.6 4.8 6.4 6.2 6.4 11.7a6.4 6.4 0 1 1-12.8 0c0-2.6 1.3-4.1 2.4-5.4.3 1.2 1 2.1 1.9 2.6C13.2 10 14.2 6.6 16 4z" fill="url(#g)"/>
+      <defs><linearGradient id="g" x1="16" y1="4" x2="16" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#ffc46b"/><stop offset="1" stop-color="#f2560a"/></linearGradient></defs>
+    </svg>Ember
   </a>
-  <div class="navlinks">
-    <a class="hidesm" href="#how">How it works</a>
-    <a class="hidesm" href="#mechanic">The mechanic</a>
-    <a class="hidesm" href="#install">Install</a>
-    <a href="ember/">Ember&nbsp;↗</a>
-    <a class="ghbtn" href="https://github.com/Jamessfks/internet-fast" target="_blank" rel="noopener">
-      <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-      GitHub
-    </a>
+  <div class="nav-links">
+    <a class="nav-hide" href="#tools">The tools</a>
+    <a class="nav-hide" href="#lock">The lock</a>
+    <a class="nav-hide" href="https://github.com/Jamessfks/internet-fast">Source</a>
+    <a class="nav-cta" href="ember/">Open Ember</a>
   </div>
 </div></nav>
 
 <div id="top"></div>
 <header><div class="wrap">
-  <div class="hero">
-    <div>
-      <span class="eyebrow"><span class="pip"></span>macOS · offline by force</span>
-      <h1>Ban the internet.<br><span class="accent">Reclaim your attention.</span></h1>
-      <p class="lede">A minimalist macOS app that cuts your whole computer off the internet for as long as you decide. The only early exit is a number you'll never be told.</p>
-      <div class="cta">
-        <a class="btn primary" href="#install">Get started</a>
-        <a class="btn ghost" href="https://github.com/Jamessfks/internet-fast" target="_blank" rel="noopener">View source</a>
-      </div>
-      <div class="metastrip">
-        <span><b>pfctl</b> firewall block</span>
-        <span><b>localhost</b> control panel</span>
-        <span><b>reboot-proof</b> root daemon</span>
-      </div>
-    </div>
-
-    <div class="device">
-      <div class="glow"></div>
-      <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url mono">localhost:8765</span></div>
-      <div class="appcard">
-        <div class="lab">Internet Fast</div>
-        <h3>Internet is banned</h3>
-        <div class="timelab">Time remaining</div>
-        <div class="timer mono" id="heroTimer">23:59:47</div>
-        <div class="pill"><span class="dot"></span>Locked — all internet blocked</div>
-        <div class="fauxrow">
-          <div class="fauxin">Guess the secret number (0–99)</div>
-          <button class="fauxbtn">Unlock</button>
-        </div>
-        <div class="stats">
-          <div><b>12</b><span>WRONG GUESSES</span></div>
-          <div><b>61</b><span>UNTIL SCRAMBLE</span></div>
-          <div><b>0</b><span>SCRAMBLES</span></div>
-        </div>
-      </div>
-    </div>
+  <span class="eyebrow">Two tools · one idea</span>
+  <h1>Make relapsing<br><span class="warm">inconvenient.</span></h1>
+  <p class="lede">Count the days you didn't break — or cut the internet off entirely. Both are guarded by a number you are not allowed to see.</p>
+  <div class="cta">
+    <a class="btn btn-p" href="ember/">Open Ember — no install</a>
+    <a class="btn btn-g" href="#mac">Get the Mac app</a>
+  </div>
+  <div class="facts">
+    <span class="fact">No account</span>
+    <span class="fact">No server</span>
+    <span class="fact">Nothing leaves your device</span>
+    <span class="fact">MIT licensed</span>
   </div>
 </div></header>
 
-<section id="how"><div class="wrap">
+<main id="main">
+<section id="tools"><div class="wrap">
   <div class="sec-h">
-    <div class="kick">How it works</div>
-    <h2>Three moving parts, one purpose</h2>
-    <p>A tiny root service does the enforcing; everything you see is a local web page it serves to itself.</p>
+    <span class="eyebrow">The tools</span>
+    <h2>One counts. One cuts.</h2>
+    <p>Use either alone. Together, one measures the habit and the other removes the means.</p>
   </div>
-  <div class="grid3">
-    <div class="feat">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/></svg></div>
-      <h3>Total block via <span class="mono" style="font-size:15px">pfctl</span></h3>
-      <p>The macOS packet filter drops every packet on every interface. Wi-Fi, Ethernet, VPN — all dark. Loopback is deliberately spared so the control panel survives.</p>
-    </div>
-    <div class="feat">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg></div>
-      <h3>A localhost control panel</h3>
-      <p>Because loopback stays alive, <span class="mono" style="font-size:14px">http://localhost:8765</span> keeps working while the rest of the internet is gone. That's your live countdown and unlock screen.</p>
-    </div>
-    <div class="feat">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.4-5.9M3 4v3h3"/></svg></div>
-      <h3>Reboot-proof by design</h3>
-      <p>A root LaunchDaemon owns the timer and the secret. Quit the app, edit files, or reboot — the block reasserts itself and lifts on its own only when the clock hits zero.</p>
-    </div>
+
+  <div class="duo">
+    <article class="card lead">
+      <span class="tag tag-live"><span class="dot"></span>Live now</span>
+      <h3>Ember</h3>
+      <p class="sub">A website that counts the days you didn't do the thing — for every habit you're quitting at once. Like Duolingo, except instead of learning many languages you quit many bad habits, each with its own streak.</p>
+
+      <div class="demo" aria-hidden="true">
+        <div class="n" id="dn">24</div>
+        <div class="u">days without doomscrolling</div>
+        <div class="t" id="dt">+ 06:14:22</div>
+      </div>
+
+      <ul>
+        <li>Track as many habits as you want, each with its own record</li>
+        <li>A relapse never erases your best-ever or your lifetime total</li>
+        <li>Milestones from Spark at one day to Everburn at a thousand</li>
+        <li>Opens in a browser — nothing to install, nothing to sign up for</li>
+      </ul>
+      <div class="go"><a class="btn btn-p" href="ember/">Open Ember</a></div>
+    </article>
+
+    <article class="card" id="mac">
+      <span class="tag tag-mac">macOS · build it yourself</span>
+      <h3>Internet Fast</h3>
+      <p class="sub">Bans the entire computer's internet for as long as you choose. A root service holds the block, so quitting the app, editing files or rebooting won't lift it. The control panel stays reachable on localhost because loopback is spared.</p>
+      <ul>
+        <li>Blocks every interface at the packet filter — Wi-Fi, Ethernet, VPN</li>
+        <li>Survives reboots; lifts itself when the timer reaches zero</li>
+        <li>One admin prompt at install, then never again</li>
+        <li>Needs a terminal and about a minute to build</li>
+      </ul>
+      <div class="go"><a class="btn btn-g" href="#install">See how to install</a></div>
+    </article>
   </div>
 </div></section>
 
-<section id="mechanic"><div class="wrap">
+<section id="lock"><div class="wrap">
   <div class="sec-h">
-    <div class="kick">The escape hatch</div>
-    <h2>One number stands between you and the internet</h2>
-    <p>When you start a fast, a secret integer from 0–99 is generated by root and never shown. Guessing it is the only way out early — and brute-forcing is booby-trapped.</p>
+    <span class="eyebrow">The mechanic</span>
+    <h2>A number you're not allowed to see.</h2>
+    <p>Both tools share one escape hatch, designed so that grinding at it doesn't work.</p>
   </div>
+
   <div class="mech">
-    <div class="rulebox">
-      <div class="hd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffb3b3" stroke-width="2" stroke-linecap="round"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>The scramble punishment</div>
-      <div class="steps">
-        <div class="step"><span class="n">T</span><p>Each fast rolls a hidden threshold <b>T</b>, a uniform random integer in <b>[50, 100]</b>.</p></div>
-        <div class="step"><span class="n">+1</span><p>Every wrong guess counts. The miss that pushes your streak <b>past T</b> — the <b>(T+1)-th</b> — triggers the trap.</p></div>
-        <div class="step"><span class="n">↻</span><p>The secret <b>regenerates to a different number</b>, your counter resets to zero, and a message fires. Repeat, forever, until the timer ends.</p></div>
-      </div>
-      <div class="formula mono">scramble ⇔ misses_since_regen &gt; T &nbsp;·&nbsp; new ≠ old &nbsp;·&nbsp; T ∈ [50,100]</div>
+    <div class="steps">
+      <div class="step"><b>1</b><p>Start a lock and a random integer from <strong>0 to 99</strong> is generated. It is never shown to you. Guessing it is the only early exit.</p></div>
+      <div class="step"><b>2</b><p>Every wrong guess costs a cooldown that climbs from <strong>5 up to 30 seconds</strong>. Patience is the price of admission.</p></div>
+      <div class="step"><b>3</b><p>A hidden threshold between 50 and 100 governs a trap. Cross it and the number <strong>scrambles to a different value</strong>, your progress resets, and the threshold itself is re-rolled — so you can never learn the cycle and plan around it.</p></div>
+      <div class="formula">secret ~ uniform{0..99} · never rendered
+threshold ~ uniform{50..100} · re-rolled every scramble
+scramble ⟺ misses &gt; threshold ⟹ new secret ≠ old</div>
     </div>
 
-    <div class="demo" id="demo">
-      <div class="tag">Live demo · threshold 5 · secret starts at 42</div>
-      <div class="dbanner" id="dBanner"></div>
-      <input id="dGuess" type="number" min="0" max="99" placeholder="Guess a number (0–99)">
-      <button id="dBtn">Attempt unlock</button>
-      <div class="dstats">
-        <div><b id="dWrong">0</b><span>WRONG GUESSES</span></div>
-        <div><b id="dUntil">6</b><span>UNTIL SCRAMBLE</span></div>
-        <div><b id="dRegen">0</b><span>SCRAMBLES</span></div>
+    <div class="try">
+      <span class="eyebrow">Try it — the number here is 42</span>
+      <input id="g" type="number" min="0" max="99" placeholder="Guess 0–99" aria-label="Guess a number between 0 and 99">
+      <button id="gb">Guess</button>
+      <div class="stat">
+        <div><b id="sw">0</b><span>WRONG</span></div>
+        <div><b id="su">6</b><span>TO SCRAMBLE</span></div>
       </div>
-      <div class="dmsg" id="dMsg">&nbsp;</div>
+      <p class="msg" id="gm">&nbsp;</p>
     </div>
   </div>
 </div></section>
 
 <section id="install"><div class="wrap">
   <div class="sec-h">
-    <div class="kick">Install</div>
-    <h2>Build it in one command</h2>
-    <p>No dependencies beyond what ships with macOS. Clone, build the launcher, and open it — the first launch installs the daemon after a single admin prompt.</p>
+    <span class="eyebrow">Install the Mac app</span>
+    <h2>Three commands.</h2>
+    <p>Ember needs none of this — it's already running at the link above. This is only for the macOS blocker.</p>
   </div>
   <div class="code">
-    <div class="bar"><span class="mono">Terminal</span><span class="cp" id="copyBtn">Copy</span></div>
-    <pre class="mono" id="codeBlock"><span class="c-cmt"># 1 · clone</span>
-<span class="c-cmd">git clone https://github.com/Jamessfks/internet-fast.git</span>
-<span class="c-cmd">cd internet-fast</span>
-
-<span class="c-cmt"># 2 · build the launcher app</span>
-<span class="c-cmd">sh build.sh</span>
-
-<span class="c-cmt"># 3 · launch it (opens the localhost control panel)</span>
-<span class="c-cmd">open "Internet Fast.app"</span></pre>
-  </div>
-  <div class="steps-n">
-    <div class="s"><div class="b">1</div><p>Double-click the app. Approve one admin prompt to install the daemon.</p></div>
-    <div class="s"><div class="b">2</div><p>Pick a duration (default 24h) and start the fast.</p></div>
-    <div class="s"><div class="b">3</div><p>All internet dies; the countdown lives at localhost:8765.</p></div>
-    <div class="s"><div class="b">4</div><p>Wait it out, or guess the hidden number — if you dare.</p></div>
+    <div class="bar"><span class="mono">Terminal</span><button class="cp" id="cp">Copy</button></div>
+<pre><span class="cmt"># clone, build the launcher, open it</span>
+<span class="cmd">git clone https://github.com/Jamessfks/internet-fast.git</span>
+<span class="cmd">cd internet-fast &amp;&amp; sh build.sh</span>
+<span class="cmd">open "Internet Fast.app"</span></pre>
   </div>
 </div></section>
 
-<section id="notes"><div class="wrap">
+<section id="honest"><div class="wrap">
   <div class="sec-h">
-    <div class="kick">Honest notes</div>
-    <h2>What to expect</h2>
+    <span class="eyebrow">Straight answers</span>
+    <h2>What these can't do.</h2>
   </div>
   <div class="notes">
-    <div class="note"><span class="k">friction</span><p>This is a <b>self-control tool, not adversarial security</b>. Someone with admin rights and a terminal can still tear the daemon out. The point is to make an impulsive unlock annoying enough that you don't.</p></div>
-    <div class="note"><span class="k">total</span><p>Blocking is <b>all-or-nothing</b> — iCloud, Mail, VPNs and everything else go dark for the duration. That's intended.</p></div>
-    <div class="note"><span class="k">pf</span><p>The block-all ruleset temporarily replaces any custom <span class="mono" style="font-size:13px">pf</span> configuration; your system default is restored automatically when the fast ends.</p></div>
-    <div class="note"><span class="k">tune</span><p>Duration, port, and the punishment range are all configurable via environment variables and the UI. Sensible defaults out of the box.</p></div>
-    <div class="note"><span class="k">web</span><p><b><a href="ember/" style="color:#ff9d4d">Ember</a></b> is the browser companion — it counts the days you didn't break, for as many habits as you're quitting at once, and runs the same lock against your streak instead of your internet. No install, no account, nothing leaves your device.</p></div>
+    <div class="note"><span class="k">friction</span><p>These are <strong>self-control tools, not security</strong>. Anyone with admin rights and a terminal can tear the Mac blocker out, and anyone can clear their browser data to drop an Ember lock. The point is to make an impulsive escape annoying enough that you don't bother.</p></div>
+    <div class="note"><span class="k">private</span><p>Ember has <strong>no account, no server and no analytics</strong>. Everything lives in your browser, which also means clearing site data erases your streaks and there is no recovery. Back it up if it matters to you.</p></div>
+    <div class="note"><span class="k">total</span><p>Internet Fast blocks <strong>everything</strong> — iCloud, Mail, VPNs, all of it — for the duration. That's intended, not a bug.</p></div>
+    <div class="note"><span class="k">honest</span><p>No download counts or testimonials on this page, because there aren't any yet. The <a href="https://github.com/Jamessfks/internet-fast" style="color:var(--e-400)">source is public</a> — judge it from that.</p></div>
   </div>
 </div></section>
+</main>
 
 <footer><div class="wrap">
-  <div class="brand"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1526"/><circle cx="16" cy="17" r="8" fill="none" stroke="#ff6b6b" stroke-width="2.4"/><path d="M16 17V12" stroke="#ff6b6b" stroke-width="2.4" stroke-linecap="round"/><rect x="12" y="4" width="8" height="2.6" rx="1.3" fill="#5be0a0"/></svg> Internet Fast</div>
-  <span>Built to help quit bad screen-time habits · MIT licensed</span>
-  <a href="https://github.com/Jamessfks/internet-fast" target="_blank" rel="noopener" style="color:var(--mut)">github.com/Jamessfks/internet-fast</a>
+  <span>Built to help quit bad habits · MIT licensed</span>
+  <span><a href="ember/">Ember</a> · <a href="https://github.com/Jamessfks/internet-fast">GitHub</a> · <a href="https://github.com/Jamessfks/internet-fast/blob/main/streak-site/GUIDE.md">Guide</a></span>
 </div></footer>
 
 <script>
-  // hero countdown
-  (function(){
-    var t=document.getElementById('heroTimer'); var s=23*3600+59*60+47;
-    function p(n){return String(n).padStart(2,'0');}
-    setInterval(function(){ if(s>0)s--; t.textContent=p(s/3600|0)+':'+p((s%3600)/60|0)+':'+p(s%60); },1000);
-  })();
+(function(){
+  var d=document, $=function(i){return d.getElementById(i)};
 
-  // scramble demo
-  (function(){
-    var T=5, secret=42, wrong=0, since=0, regen=0, streak=0, cd=0;
-    var $=function(i){return document.getElementById(i);};
-    function reroll(o){return (o+1+Math.floor(Math.random()*99))%100;}
-    function draw(){
-      $('dWrong').textContent=wrong; $('dUntil').textContent=Math.max(0,T+1-since); $('dRegen').textContent=regen;
-      $('dBtn').textContent = cd>0 ? ('Wait '+cd+'s…') : 'Attempt unlock';
-      $('dBtn').disabled = cd>0;
+  /* demo streak — a fixed 24-day example whose clock ticks, so it reads as
+     alive without pretending to be anyone's real data */
+  var s=6*3600+14*60+22;
+  setInterval(function(){
+    s++;
+    var h=Math.floor(s/3600)%24, m=Math.floor(s%3600/60), x=s%60;
+    function p(n){return String(n).padStart(2,'0')}
+    $('dt').textContent='+ '+p(h)+':'+p(m)+':'+p(x);
+  },1000);
+
+  /* the lock, playable. threshold 5 so the scramble is reachable in a demo */
+  var secret=42, wrong=0, since=0, T=5, cd=0;
+  function draw(){
+    $('sw').textContent=wrong;
+    $('su').textContent=Math.max(0,T+1-since);
+    $('gb').textContent = cd>0 ? ('Wait '+cd+'s') : 'Guess';
+    $('gb').disabled = cd>0;
+  }
+  $('gb').onclick=function(){
+    if(cd>0) return;
+    var v=parseInt($('g').value,10);
+    if(isNaN(v)||v<0||v>99){$('gm').textContent='Enter a number from 0 to 99.';$('gm').style.color='#ff8080';return}
+    if(v===secret){$('gm').textContent='Open. That is the only way out early.';$('gm').style.color='#5be0a0';$('gb').disabled=true;$('gb').textContent='Unlocked';return}
+    wrong++;since++;cd=Math.min(30,5*Math.ceil(wrong/2));$('g').value='';
+    if(since>T){
+      secret=(secret+1+Math.floor(Math.random()*99))%100;since=0;
+      $('gm').textContent='Scrambled. New number, and the threshold moved too.';
+    }else{
+      $('gm').textContent='Not it.';
     }
-    $('dBtn').onclick=function(){
-      if(cd>0) return;
-      var v=parseInt($('dGuess').value,10);
-      if(isNaN(v)||v<0||v>99){$('dMsg').textContent='Enter a number from 0 to 99.';$('dMsg').style.color='#ff8080';return;}
-      if(v===secret){$('dMsg').textContent='Correct — internet restored.';$('dMsg').style.color='#5be0a0';$('dBtn').disabled=true;$('dBtn').textContent='Unlocked';return;}
-      wrong++; since++; streak++; cd=Math.min(30,5*streak); $('dGuess').value='';
-      if(since>T){ secret=reroll(secret); since=0; regen++;
-        $('dBanner').style.display='block';
-        $('dBanner').textContent='The secret scrambled after too many wrong guesses. Progress wiped — start over.';
-        $('dMsg').textContent='Too many misses — the number just scrambled.'; $('dMsg').style.color='#ff8080';
-      } else { $('dBanner').style.display='none'; $('dMsg').textContent='Wrong number. Try again.'; $('dMsg').style.color='#ff8080'; }
-      draw();
-    };
-    $('dGuess').addEventListener('keydown',function(e){if(e.key==='Enter')$('dBtn').click();});
-    setInterval(function(){ if(cd>0){cd--;draw();} },1000);
-    draw();
-  })();
+    $('gm').style.color='#ff8080';draw();
+  };
+  $('g').addEventListener('keydown',function(e){if(e.key==='Enter')$('gb').click()});
+  setInterval(function(){if(cd>0){cd--;draw()}},1000);
+  draw();
 
-  // copy install commands
-  (function(){
-    var btn=document.getElementById('copyBtn');
-    btn.onclick=function(){
-      var txt='git clone https://github.com/Jamessfks/internet-fast.git\ncd internet-fast\nsh build.sh\nopen "Internet Fast.app"';
-      navigator.clipboard.writeText(txt).then(function(){ btn.textContent='Copied ✓'; setTimeout(function(){btn.textContent='Copy';},1600); });
-    };
-  })();
+  $('cp').onclick=function(){
+    var t='git clone https://github.com/Jamessfks/internet-fast.git\ncd internet-fast && sh build.sh\nopen "Internet Fast.app"';
+    navigator.clipboard.writeText(t).then(function(){
+      $('cp').textContent='Copied';setTimeout(function(){$('cp').textContent='Copy'},1600);
+    });
+  };
+})();
 </script>
 </body>
 </html>
