@@ -63,12 +63,16 @@ function prettyDate(isoStr) {
   });
 }
 
-function fmtElapsed(ms) {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(s / 86400)}d ${pad2(Math.floor((s % 86400) / 3600))}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`;
-}
-
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/* The nav's flame, re-drawn here because onboarding covers the nav — a cold
+   visitor would otherwise never see the mark. Stops are tokens, not literals. */
+const SVG_MARK = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
+  <path d="M16 4c1.6 4.8 6.4 6.2 6.4 11.7a6.4 6.4 0 1 1-12.8 0c0-2.6 1.3-4.1 2.4-5.4.3 1.2 1 2.1 1.9 2.6C13.2 10 14.2 6.6 16 4z" fill="url(#ob-flame)"/>
+  <defs><linearGradient id="ob-flame" x1="16" y1="4" x2="16" y2="22" gradientUnits="userSpaceOnUse">
+    <stop offset="0" style="stop-color:var(--e-200)"/><stop offset="1" style="stop-color:var(--e-600)"/>
+  </linearGradient></defs>
+</svg>`;
 
 const SVG_CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 10.5l3.4 3.4L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SVG_CLOSE = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -80,7 +84,6 @@ export function mountOnboarding(rootEl) {
   if (!rootEl) return;
 
   let S = null;              // session state; null when closed
-  let ticker = null;
   let returnFocus = null;
   let prevOverflow = '';
   const inerted = [];
@@ -112,14 +115,12 @@ export function mountOnboarding(rootEl) {
       perOpen: false,
       customOpen: false,
       icon: DEFAULT_ICON,
-      t0: Date.now(),
     };
 
     rootEl.innerHTML = shellHTML();
     bind();
     sealPage();
     syncAll();
-    startTicker();
 
     const dlg = q('.ob');
     if (dlg) dlg.focus({ preventScroll: true });
@@ -127,7 +128,6 @@ export function mountOnboarding(rootEl) {
 
   function closeFlow() {
     if (!S) return;
-    stopTicker();
     rootEl.innerHTML = '';
     unsealPage();
     S = null;
@@ -157,15 +157,6 @@ export function mountOnboarding(rootEl) {
     inerted.length = 0;
   }
 
-  function startTicker() {
-    const el = q('[data-tick]');
-    if (!el) return;
-    const paint = () => { el.textContent = fmtElapsed(Date.now() - S.t0); };
-    paint();
-    ticker = setInterval(paint, 1000);
-  }
-  function stopTicker() { if (ticker) clearInterval(ticker); ticker = null; }
-
   /* ---------------- markup ---------------- */
 
   function shellHTML() {
@@ -184,25 +175,19 @@ export function mountOnboarding(rootEl) {
 </div>`;
   }
 
+  /* The hero is deliberately short. The one idea that makes this product
+     different — you quit several things at once, each with its own streak — has
+     to be SEEN, not asserted, so the tile grid shares the first screen with it. */
   function heroHTML() {
     return `
 <header class="ob-hero">
-  <p class="label ob-eyebrow">A counter for what you don’t do</p>
+  <p class="ob-brand">${SVG_MARK}<span>Ember</span></p>
   <h1 class="display ob-h1" id="ob-title">
     <span>Count the days</span>
     <span>you <em class="ob-em">didn’t</em>.</span>
   </h1>
-  <p class="ob-lede">Most apps count what you got done. Ember counts what you didn’t do — one number for every habit you’re quitting, climbing for as long as you hold.</p>
-  <p class="ob-tick glass">
-    <span class="sr-only">A streak begun when this page loaded would already be running.</span>
-    <span class="ob-tick-n mono tnum" data-tick aria-hidden="true">0d 00:00:00</span>
-    <span class="ob-tick-l" aria-hidden="true">since this page loaded</span>
-  </p>
-  <ul class="ob-creds">
-    <li>No account</li>
-    <li>No server</li>
-    <li>Works offline</li>
-  </ul>
+  <p class="ob-lede">Pick everything you’re quitting. Each gets its own counter, climbing while you hold.</p>
+  <p class="ob-trust">No account, no server. Stays in this browser.</p>
 </header>`;
   }
 
@@ -218,10 +203,8 @@ export function mountOnboarding(rootEl) {
 
   function pickSectionHTML() {
     return `
-<section class="ob-sec" aria-labelledby="ob-pick-h">
-  <p class="label ob-step">Step 1 — Choose</p>
-  ${S.addOnly ? '' : '<h2 class="ob-h3" id="ob-pick-h">Pick everything you’re done with.</h2>'}
-  <p class="ob-note"${S.addOnly ? ' id="ob-pick-h"' : ''}>As many as you want — quitting several things at once is the normal case${S.addOnly ? '' : '. You can add more later'}.</p>
+<section class="ob-sec ob-sec-pick" aria-labelledby="ob-pick-h">
+  <p class="label ob-step" id="ob-pick-h">Step 1 — Pick as many as you want</p>
 
   <div class="ob-grid" role="group" aria-label="Habits to quit" data-grid>${tilesHTML()}</div>
 
@@ -452,11 +435,13 @@ export function mountOnboarding(rootEl) {
       input.focus();
       return;
     }
-    if (store.PRESETS.concat(S.customs).some((p) => norm(p.name) === key)) {
-      say(`“${raw}” is already in the list — it’s selected for you.`);
+    const listed = store.PRESETS.concat(S.customs).find((p) => norm(p.name) === key);
+    if (listed) {
+      /* echo the canonical name, never the user's typing — "energy DRINKS" is
+         not what the tile says, and quoting it back reads like a different thing */
+      say(`“${listed.name}” is already in the list — it’s selected for you.`);
       if (!S.picks.has(key)) {
-        const item = store.PRESETS.concat(S.customs).find((p) => norm(p.name) === key);
-        S.picks.set(key, { key, name: item.name, icon: item.icon, tint: item.tint || null, custom: !!item.custom });
+        S.picks.set(key, { key, name: listed.name, icon: listed.icon, tint: listed.tint || null, custom: !!listed.custom });
         redrawGrid();
         syncAll();
       }

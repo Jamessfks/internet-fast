@@ -338,9 +338,21 @@
   .rl-kept li{flex-wrap:wrap}
   .rl-kept i{width:100%;padding-left:29px;margin-top:-2px}
 }
-@media (max-height:640px){
-  .rl-panel{max-height:calc(100dvh - 12px)}
-  .rl-block{margin-top:20px}
+/* short viewports (small phones, landscape): claw back every spare pixel so the
+   permanence argument stays as close to the fold as the screen allows */
+@media (max-height:680px){
+  .rl-panel{max-height:calc(100dvh - 10px)}
+  .rl-body{padding-top:18px}
+  .rl-block{margin-top:12px}
+  .rl-title{font-size:23px;margin-top:8px}
+  .rl-lede{margin-top:8px}
+  .rl-keep{padding:14px 16px 12px}
+  .rl-keep-grid{margin-top:10px}
+  .rl-stat-n{font-size:29px}
+  .rl-stat-l{margin-top:3px}
+  .rl-keep-note{margin-top:11px;padding-top:10px}
+  .rl-actions{padding-top:11px;gap:8px}
+  .rl-go{padding:13px 24px}
 }
 
 /* ════════════════════════════════════════════════════════════

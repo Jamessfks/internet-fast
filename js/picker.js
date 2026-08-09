@@ -30,7 +30,17 @@ const DAY = 86400000;
  * Log-scaled so a rebuild shows movement in the first days instead of crawling
  * along the floor. The digits carry magnitude and the gauge carries standing —
  * they are allowed to disagree, and the disagreement is the entire point. */
-const FRAGILE_BELOW = 0.34;
+/* Below a quarter of your own record is where a run genuinely feels precarious.
+   Judged on the plain ratio, not the display curve — a curve tuned for visible
+   early movement should not also get to decide what counts as fragile. */
+const FRAGILE_RATIO = 0.25;
+
+/* Display curve. A straight ratio buries the early days (three clean days after
+   a four-hundred-day best is 0.75%, i.e. invisible), but the log curve
+   over-corrected: it painted 9 days off a 120-day best — 7.5% of the record —
+   as a half-full tube. A gentle power keeps the first days legible without ever
+   implying you are close to your own record. */
+const CURVE = 0.65;
 
 function standingOf(h) {
   const cur = Math.max(0, Date.now() - h.startAt);
@@ -38,18 +48,24 @@ function standingOf(h) {
      shorter than a run in the habit's own history would size the track wrong
      and make a mediocre streak read as a record. */
   const inHistory = (h.history || []).reduce((m, r) => Math.max(m, r.ms || 0), 0);
-  const best = Math.max(h.bestMs || 0, inHistory, cur);  // never exceeds its own track
-  if (best <= 0) return { level: 0, record: false, fragile: false };
-  const level = Math.log10(cur / DAY + 1) / Math.log10(best / DAY + 1);
-  const clamped = Math.min(1, Math.max(0, level));
+  const prior = Math.max(h.bestMs || 0, inHistory);
+
+  /* No prior run means there is no standing to show yet. Folding `cur` into the
+     track made every habit its own record from the instant it was created, so a
+     brand-new habit lit the gauge's maximum, most celebratory state on day zero
+     — and since bestMs only gets written on relapse, EVERY gauge in the app sat
+     pinned full until the user's first relapse. A habit with nothing to be
+     measured against gets its own quiet state instead of a false triumph. */
+  if (prior <= 0) return { level: 0, record: false, fragile: false, unset: true };
+
+  const best = Math.max(prior, cur);            // a run can never exceed its own track
+  const ratio = Math.min(1, Math.max(0, cur / best));
   return {
-    /* Floored so a habit on day zero still shows an ember rather than an empty
-       tube — the gauge should read "barely lit", never "not tracked". */
-    level: Math.max(0.05, clamped),
-    /* With no prior best, the current run IS the record — truthful, and it
-       means the line only stops being lit once you have something to fall from. */
-    record: cur >= best,
-    fragile: (h.bestMs || 0) > 0 && clamped < FRAGILE_BELOW,
+    /* Floored so a live run always shows an ember rather than an empty tube. */
+    level: Math.max(0.04, Math.pow(ratio, CURVE)),
+    record: cur >= prior,                       // measured against the PRIOR record
+    fragile: ratio < FRAGILE_RATIO,
+    unset: false,
   };
 }
 
@@ -203,12 +219,16 @@ export function mountPicker(rootEl) {
         c.heat.style.setProperty('--level', st.level.toFixed(3));
         c.btn.classList.toggle('is-record', st.record);
         c.btn.classList.toggle('is-fragile', st.fragile);
+        c.btn.classList.toggle('is-unset', st.unset);
         /* The gauge is aria-hidden, so standing has to reach assistive tech
            through the title and label instead of the bar. */
-        const bestDays = Math.floor(Math.max(h.bestMs || 0, Date.now() - h.startAt) / DAY);
-        c.btn.title = st.record
-          ? `${h.name} — ${d} ${unitFor(d)} clean · your record`
-          : `${h.name} — ${d} ${unitFor(d)} clean · best ${bestDays} days`;
+        const priorBest = Math.floor(
+          Math.max(h.bestMs || 0, (h.history || []).reduce((m, r) => Math.max(m, r.ms || 0), 0)) / DAY);
+        c.btn.title = st.unset
+          ? `${h.name} — ${d} ${unitFor(d)} clean · no record yet`
+          : st.record
+            ? `${h.name} — ${d} ${unitFor(d)} clean · your record`
+            : `${h.name} — ${d} ${unitFor(d)} clean · best ${priorBest} days`;
       }
       if (force || moved || on !== wasOn) {
         c.btn.classList.toggle('is-on', on);

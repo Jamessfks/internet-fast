@@ -53,14 +53,30 @@
 
 /* ---------------------------------------------------------------- hero */
 
+/* Short on purpose: the hero shares the first screen with the tile grid, because
+   "quit several things at once" has to be shown, not claimed. */
 .ob-hero {
   text-align: center;
-  padding: clamp(52px, 12vh, 132px) 0 clamp(8px, 2vh, 22px);
+  padding: clamp(18px, 2.6vh, 34px) 0 0;
 }
 .ob-eyebrow { color: var(--ink-3); margin-bottom: clamp(18px, 3vh, 28px); }
 
+.ob-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(14px, 2vh, 22px);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.ob-brand svg { display: block; }
+
 .ob-h1 {
-  font-size: var(--t-hero);
+  /* --t-hero tops out at 132px and bottoms out at 56px; 56px on a 375px screen
+     costs a whole extra line and pushes the grid off the fold. */
+  font-size: clamp(44px, 9vw, 132px);
   max-width: 15ch;
   margin: 0 auto;
   text-wrap: balance;
@@ -79,60 +95,21 @@
 }
 
 .ob-lede {
-  margin: clamp(22px, 3.4vh, 34px) auto 0;
-  max-width: 60ch;
-  font-size: clamp(15.5px, 1.35vw, 19px);
-  line-height: 1.55;
+  margin: clamp(15px, 2.2vh, 24px) auto 0;
+  max-width: 48ch;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
 }
 .ob-lede-sm { font-size: clamp(15px, 1.1vw, 16.5px); max-width: 54ch; }
 
-/* Opal's live counter pill — honest here: it is your own session, ticking. */
-.ob-tick {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: clamp(26px, 4vh, 42px);
-  padding: 9px 18px;
-  border-radius: var(--r-pill);
-}
-.ob-tick-n {
-  font-size: 15.5px;
-  font-weight: 500;
-  letter-spacing: .1em;
-  color: var(--ink);
-}
-.ob-tick-l { font-size: 13px; color: var(--ink-3); letter-spacing: -.005em; }
-
-/* the award-badge row's honest cousin: three things that are simply true */
-.ob-creds {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 16px;
-  margin-top: clamp(24px, 3.6vh, 38px);
-}
-.ob-creds li {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+.ob-trust {
+  margin: clamp(10px, 1.4vh, 14px) auto 0;
+  max-width: 44ch;
+  font-size: var(--t-xs);
+  line-height: 1.45;
   color: var(--ink-4);
-  display: flex;
-  align-items: center;
-}
-/* separator trails its item, so a wrapped line never starts with a stray dot */
-.ob-creds li:not(:last-child)::after {
-  content: '';
-  flex: none;
-  width: 3px; height: 3px; border-radius: 50%;
-  background: currentColor;
-  margin: 0 0 0 16px;
-  opacity: .7;
 }
 
 /* ------------------------------------------------------ add-only header */
@@ -142,9 +119,8 @@
   text-align: center;
   padding: clamp(46px, 7vh, 76px) 0 clamp(4px, 1vh, 12px);
 }
-/* the add-only header already names the task, so step 1 needs no second title */
-.ob[data-mode="add"] .ob-sec:first-of-type { margin-top: clamp(30px, 5vh, 54px); }
-.ob[data-mode="add"] .ob-sec:first-of-type .ob-note { margin-top: 10px; }
+/* add-mode has a real header above it, so step 1 needs a little more air */
+.ob[data-mode="add"] .ob-sec-pick { margin-top: clamp(24px, 4vh, 42px); }
 .ob-h2 { font-size: var(--t-h1); max-width: 18ch; margin: 12px auto 0; text-wrap: balance; }
 .ob-x {
   position: absolute;
@@ -167,6 +143,8 @@
   margin-top: clamp(52px, 9vh, 104px);
   text-align: center;
 }
+/* step 1 rides right under the hero so the grid clears the fold */
+.ob-sec-pick { margin-top: clamp(16px, 2.2vh, 26px); }
 .ob-step { color: var(--ink-4); }
 .ob-h3 {
   margin-top: 12px;
@@ -176,13 +154,6 @@
   line-height: 1.08;
   text-wrap: balance;
 }
-.ob-note {
-  margin: 12px auto 0;
-  max-width: 46ch;
-  font-size: var(--t-sm);
-  color: var(--ink-3);
-  line-height: 1.5;
-}
 
 /* ---------------------------------------------------------------- grid */
 
@@ -190,7 +161,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
-  margin-top: clamp(24px, 3.4vh, 34px);
+  margin-top: clamp(12px, 1.6vh, 18px);
   text-align: left;
 }
 .ob-cell { position: relative; min-width: 0; }
@@ -294,7 +265,7 @@
   gap: 10px;
   width: 100%;
   margin-top: 10px;
-  padding: 16px;
+  padding: 14px;
   border-radius: var(--r);
   border: 1px dashed var(--line-strong);
   color: var(--ink-3);
@@ -493,6 +464,17 @@
   border-width: 1px 0 0;
   padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
 }
+/* Content must fade out before it reaches the bar. Without this, whatever
+   happens to sit at the fold gets sliced in half and shows through the glass —
+   a headline cut across the middle reads as a rendering bug, not as chrome. */
+.ob-dock::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 100%;
+  height: 76px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 24%, transparent);
+}
 .ob-dock-in {
   max-width: var(--shell);
   margin: 0 auto;
@@ -543,6 +525,8 @@
 }
 
 @media (max-width: 400px) {
+  /* one wrapped line of subhead here costs a whole row of tiles off the fold */
+  .ob-lede { font-size: 14.5px; line-height: 1.45; }
   .ob-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .ob-icons { grid-template-columns: repeat(4, 1fr); }
   .ob-inline { flex-wrap: wrap; }
@@ -554,24 +538,11 @@
   .ob-hero { padding-top: clamp(36px, 7vh, 64px); }
 }
 
-/* ------------------------------------------------------------- entrance */
-
-@keyframes ob-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-.ob-hero > *,
-.ob-head > *:not(.ob-x) {
-  animation: ob-rise var(--d-slow) var(--ease-out) both;
-}
-.ob-hero > *:nth-child(2) { animation-delay: .05s; }
-.ob-hero > *:nth-child(3) { animation-delay: .1s; }
-.ob-hero > *:nth-child(4) { animation-delay: .15s; }
-.ob-hero > *:nth-child(5) { animation-delay: .2s; }
+/* No entrance animation on the hero. A fade-from-zero is the first thing to
+   stall in a throttled or backgrounded tab, and the one element that must never
+   be missing is the headline that explains the product. */
 
 @media (prefers-reduced-motion: reduce) {
-  .ob-hero > *,
-  .ob-head > *:not(.ob-x) { animation: none; opacity: 1; transform: none; }
   .ob-check { transition: none; }
   .ob-tile:active { transform: none; }
   .ob-err { transition: none; }

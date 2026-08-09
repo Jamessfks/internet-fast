@@ -197,6 +197,22 @@
 .pk-chip.is-fragile .pk-gauge{ background: rgba(0,0,0,.62); }
 .pk-chip.is-fragile .pk-gauge::after{ background: rgba(var(--pk-warm), .62); }
 
+/* No record yet. A habit that has never been relapsed on has nothing to be
+   measured against, so it gets a hatched, unlit track rather than the full
+   celebratory bar it used to show on day zero. The cap line is dimmed to a
+   hairline because there is no record up there to reach for — yet. */
+.pk-chip.is-unset .pk-gauge{
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255,255,255,.05) 0 2px,
+      transparent          2px 4px
+    ),
+    rgba(0,0,0,.45);
+}
+.pk-chip.is-unset .pk-gauge::before{ display: none; }   /* nothing to fill */
+.pk-chip.is-unset .pk-gauge::after{ background: rgba(var(--pk-warm), .16); }
+
 /* ---------- the selected habit ---------- */
 
 .pk-chip.is-on{

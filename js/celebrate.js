@@ -216,6 +216,9 @@ function dismiss() {
 
   if (el) {
     el.classList.add('is-out');
+    /* the moment it is dismissed it stops being interactive, so a throttled
+       cleanup timer can never leave an invisible sheet swallowing clicks */
+    el.style.pointerEvents = 'none';
     const gone = () => { if (root && !showing) root.innerHTML = ''; };
     if (reduced()) gone(); else setTimeout(gone, 260);
   }
@@ -302,16 +305,19 @@ function particles(host) {
 /* ---------- odometer ---------- */
 function countUp(el, target) {
   if (!el || target < 3) return;
-  const dur = 900, t0 = performance.now();
+  const dur = 900;
+  let t0 = null;
   const step = (t) => {
+    if (t0 === null) t0 = t;             // start on the first real frame
     const p = Math.min(1, (t - t0) / dur);
     const e = 1 - Math.pow(1 - p, 3);
     el.textContent = Math.round(target * e).toLocaleString('en-US');
     if (p < 1) countRaf = requestAnimationFrame(step);
     else el.textContent = target.toLocaleString('en-US');
   };
-  el.textContent = '0';
+  /* The markup already holds the final number and we never zero it up front:
+     if rAF is throttled (background tab) the number simply never animates
+     instead of freezing on a wrong value. */
   countRaf = requestAnimationFrame(step);
-  /* rAF is throttled in background tabs — never leave the number half-counted. */
   countSafety = setTimeout(() => { el.textContent = target.toLocaleString('en-US'); }, dur + 120);
 }

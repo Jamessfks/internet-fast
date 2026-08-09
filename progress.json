@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T03:12:15.555103+00:00",
+  "updated": "2026-08-09T03:23:50.100733+00:00",
   "round": 4,
-  "phase": "Round 4 \u2014 full speed: 6 agents in flight",
+  "phase": "Round 4 \u2014 2 pieces now WIN a viewport each; mobile fold is the shared enemy",
   "bar": [
     {
       "name": "Opal",
@@ -19,18 +19,18 @@
     {
       "id": "streak",
       "name": "Streak counter (hero)",
-      "status": "built",
-      "round": 3,
-      "verdict": "Round 2 LOST again (bar wins both) \u2014 root cause fixed in round 3",
-      "gap": "Fixed: --digits was a no-op so the number stayed 56px. Now width-fits to 67.5% of viewport (was 17.9%). Needs re-critique."
+      "status": "building",
+      "round": 4,
+      "verdict": "OURS WINS DESKTOP (13.9:1 over next element). Bar wins mobile.",
+      "gap": "The 'expensive to lose' copy never reaches the first screen: cost line y925 desktop / y982 mobile, primary action y987 / y1057."
     },
     {
       "id": "picker",
       "name": "Multi-habit picker rail",
-      "status": "built",
-      "round": 2,
-      "verdict": "SPLIT \u2014 ours wins desktop, bar wins mobile",
-      "gap": "Round-2 rebuild landed: gauge now encodes standing vs personal best (fragile/record), not day count. Mobile grid reflow still outstanding."
+      "status": "building",
+      "round": 3,
+      "verdict": "OURS WINS BOTH VIEWPORTS",
+      "gap": "Gauge maths fixed by hand. Remaining: the mobile grid that won it the verdict burns 412px of the fold, starving the hero. Plus a dead .pk-tile/.pk-icon selector killing all per-habit tint."
     },
     {
       "id": "milestones",
@@ -245,6 +245,26 @@
     {
       "t": "07:44",
       "msg": "It also caught two of its own artefacts by LOOKING: radiating facets turned unlit stones into gears and lit ones into sunbursts. Reworked both before reporting."
+    },
+    {
+      "t": "08:05",
+      "msg": "CRITIC \u2014 habit rail: OURS WINS BOTH VIEWPORTS. First piece to take both. Uniform 174px pitch vs Duolingo's own uneven 96-130px; all 14 chips reachable at 375 with zero drag."
+    },
+    {
+      "t": "08:07",
+      "msg": "CRITIC \u2014 hero 4th judging: OURS WINS DESKTOP. Number holds 72.5% of viewport at 375 (Opal 65.1%) and beats the next element 13.9:1 at desktop, 7.0:1 at mobile \u2014 was 2.3:1 AGAINST."
+    },
+    {
+      "t": "08:12",
+      "msg": "Fixed the gauge by hand: brand-new habits were pinned FULL + record because cur was folded into its own track, so every gauge in the app lit its most celebratory state until the first relapse. Now 'no record yet' (hatched, unlit)."
+    },
+    {
+      "t": "08:14",
+      "msg": "Also recurved it: 9d off a 120d best was painting a half-full tube. Now 0.186 and flagged fragile. Verified across 8 cases."
+    },
+    {
+      "t": "08:16",
+      "msg": "TENSION FOUND ACROSS PIECES: the mobile grid that WON the rail its verdict is exactly what LOSES the hero its mobile verdict \u2014 412px of an 812px fold, nine numbers before the one meant to be enormous."
     }
   ]
 }
