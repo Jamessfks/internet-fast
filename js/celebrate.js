@@ -150,35 +150,40 @@ function show(days, habit, also) {
   <div class="cel-scrim" role="dialog" aria-modal="true" aria-labelledby="cel-label">
     <p id="cel-label" class="sr-only">${esc(label)}</p>
 
-    <div class="cel-stage">
-      <div class="cel-medal" aria-hidden="true">
-        <div class="cel-rays"></div>
-        <div class="cel-particles"></div>
-        <span class="cel-ring"></span><span class="cel-ring"></span><span class="cel-ring"></span>
-        <span class="cel-core"></span>
-        <svg class="cel-flame" viewBox="0 0 32 32" width="52" height="52">
-          <path d="M16 4c1.6 4.8 6.4 6.2 6.4 11.7a6.4 6.4 0 1 1-12.8 0c0-2.6 1.3-4.1 2.4-5.4.3 1.2 1 2.1 1.9 2.6C13.2 10 14.2 6.6 16 4z" fill="url(#celFlame)"/>
-          <defs><linearGradient id="celFlame" x1="16" y1="4" x2="16" y2="24" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#fff3e4"/><stop offset=".45" stop-color="#ffc46b"/><stop offset="1" stop-color="#f2560a"/>
-          </linearGradient></defs>
-        </svg>
+    <div class="cel-stage" style="--digits:${String(days).length}">
+      <div class="cel-head">
+        <div class="cel-rays" aria-hidden="true"></div>
+        <div class="cel-particles" aria-hidden="true"></div>
+
+        <div class="cel-medal" aria-hidden="true">
+          <span class="cel-ring"></span><span class="cel-ring"></span><span class="cel-ring"></span>
+          <span class="cel-core"></span>
+          <svg class="cel-flame" viewBox="0 0 32 32" width="48" height="48">
+            <path d="M16 4c1.6 4.8 6.4 6.2 6.4 11.7a6.4 6.4 0 1 1-12.8 0c0-2.6 1.3-4.1 2.4-5.4.3 1.2 1 2.1 1.9 2.6C13.2 10 14.2 6.6 16 4z" fill="url(#celFlame)"/>
+            <defs><linearGradient id="celFlame" x1="16" y1="4" x2="16" y2="24" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fff3e4"/><stop offset=".45" stop-color="#ffc46b"/><stop offset="1" stop-color="#f2560a"/>
+            </linearGradient></defs>
+          </svg>
+        </div>
+
+        <p class="cel-tier label">${esc(tier)}</p>
+        <p class="cel-num display tnum" aria-hidden="true"><span class="cel-n">${days}</span></p>
+        <p class="cel-unit">${days === 1 ? 'day' : 'days'} without ${esc(habit.name)}</p>
+        <p class="cel-line">${esc(line)}</p>
+        ${also.length ? `<p class="cel-also">Also passed: ${also.join(' · ')}</p>` : ''}
       </div>
 
-      <p class="cel-tier label">${esc(tier)}</p>
-      <p class="cel-num display tnum" aria-hidden="true"><span class="cel-n">${days}</span></p>
-      <p class="cel-unit">${days === 1 ? 'day' : 'days'} without ${esc(habit.name)}</p>
-      <p class="cel-line">${esc(line)}</p>
-
-      ${also.length ? `<p class="cel-also">Also passed: ${also.join(' · ')}</p>` : ''}
-
-      <button class="btn btn-ghost cel-done" type="button">Keep going</button>
-      ${nxt ? `<p class="cel-next">Next: ${nxt} days</p>` : `<p class="cel-next">Every milestone, passed.</p>`}
-      <span class="cel-timer" aria-hidden="true"><i style="animation-duration:${DISMISS_MS}ms"></i></span>
+      <div class="cel-foot">
+        <button class="btn btn-ghost cel-done" type="button">Keep going</button>
+        ${nxt ? `<p class="cel-next">Next: ${nxt} days</p>` : `<p class="cel-next">Every milestone, passed.</p>`}
+        <span class="cel-timer" aria-hidden="true"><i style="animation-duration:${DISMISS_MS}ms"></i></span>
+      </div>
     </div>
   </div>`;
 
   scrim = root.firstElementChild;
   panel = scrim;
+  lockScroll(true);
 
   if (!reduced()) {
     particles(scrim.querySelector('.cel-particles'));
@@ -207,6 +212,7 @@ function dismiss() {
   cancelAnimationFrame(countRaf); clearTimeout(countSafety);
   const el = scrim;
   showing = null; scrim = null; panel = null;
+  lockScroll(false);
 
   if (el) {
     el.classList.add('is-out');
@@ -250,6 +256,29 @@ function onKeydown(e) {
   const first = f[0], last = f[f.length - 1];
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+/* ---------- scroll lock ---------- */
+/* A full-bleed takeover that lets the page slide around underneath on touch
+   stops feeling like a moment. Mirrors relapse.js; the two can never overlap,
+   because a queued celebration waits for an open relapse dialog. */
+let scrollY = 0;
+function lockScroll(on) {
+  const b = document.body;
+  if (on) {
+    if (b.dataset.celLock) return;
+    scrollY = window.scrollY;
+    b.dataset.celLock = '1';
+    b.style.position = 'fixed';
+    b.style.top = `-${scrollY}px`;
+    b.style.width = '100%';
+  } else if (b.dataset.celLock) {
+    delete b.dataset.celLock;
+    b.style.position = '';
+    b.style.top = '';
+    b.style.width = '';
+    window.scrollTo(0, scrollY);
+  }
 }
 
 /* ---------- hand-rolled sparks ---------- */

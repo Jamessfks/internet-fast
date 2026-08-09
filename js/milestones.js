@@ -46,6 +46,12 @@ const TIERS = {
 };
 const tierOf = (d) => TIERS[d] || [`${d} days`, ''];
 
+/* The cut escalates in four bands: a soft coal you could hold, then a six-sided
+   stone, then an eight-sided one, then a twelve-facet brilliant. Combined with
+   the size ramp in CSS this is what makes a 1,000-day stone unmistakably worth
+   more than a 1-day one without anyone reading a number. */
+const cutOf = (i) => (i <= 2 ? 0 : i <= 6 ? 1 : i <= 10 ? 2 : 3);
+
 /* ---------- text helpers ---------- */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -134,8 +140,36 @@ function buildDays(h, now) {
   return { map, gridStart, today, firstTracked: startOfDay(firstTracked) };
 }
 
-/* Four bands so a long run visibly banks heat. */
-const band = (n) => (n >= 30 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : 1);
+/**
+ * Four heat bands, ranked *within the visible window* rather than against fixed
+ * day counts.
+ *
+ * Absolute thresholds (>=30 is hottest) collapse the moment a streak runs long:
+ * at 400 days unbroken every one of the 182 cells sits above every threshold,
+ * so the grid renders as one flat orange block that spends 182 marks carrying a
+ * single bit. Ranking by quartile guarantees the ramp is always in use, so the
+ * calendar reads as texture at any streak length and a long run shows as heat
+ * *building* toward today instead of a wall.
+ *
+ * Below four distinct depths there is nothing to rank, so it falls back to a
+ * max-relative scale — which correctly renders a lone first day at full heat.
+ */
+function banding(depths) {
+  if (!depths.length) return { band: () => 1, min: 0, max: 0 };
+  const min = Math.min(...depths), max = Math.max(...depths);
+  const distinct = new Set(depths).size;
+
+  if (distinct < 4) {
+    return { band: (d) => Math.min(4, Math.max(1, Math.ceil((4 * d) / max))), min, max };
+  }
+  const s = [...depths].sort((a, b) => a - b);
+  const at = (p) => s[Math.floor((s.length - 1) * p)];
+  const t = [at(0.25), at(0.5), at(0.75)];
+  return {
+    band: (d) => (d <= t[0] ? 1 : d <= t[1] ? 2 : d <= t[2] ? 3 : 4),
+    min, max,
+  };
+}
 
 /* ---------- views ---------- */
 
@@ -159,18 +193,18 @@ function ladder(h, now) {
      the one you're walking to. Everything else is a number and a name. */
   const last = reached.length ? reached[reached.length - 1] : null;
 
-  const rungs = all.map((m) => {
+  const rungs = all.map((m, i) => {
     const [name, line] = tierOf(m);
     const lit = m <= days;
     const isNext = m === next;
     const cls = (lit ? 'is-lit' : isNext ? 'is-next' : 'is-far')
       + (m === last ? ' is-latest' : '');
 
-    /* Every state is spelled out in visible text as well as in colour and glow.
+    /* Every state is spelled out in visible text as well as in the stone.
        The hidden line only adds what the visible text can't say on its own. */
     let meta, state = '';
     if (lit) {
-      meta = `<span class="rung-meta-n">Earned</span><span class="rung-meta-s tnum">${esc(shortDate(h.startAt + m * DAY))}</span>`;
+      meta = `<span class="rung-meta-s tnum">earned ${esc(shortDate(h.startAt + m * DAY))}</span>`;
     } else if (isNext) {
       state = 'Next milestone.';
       meta = daysLeft <= 1
@@ -181,9 +215,12 @@ function ladder(h, now) {
     }
 
     const show = isNext || m === last;
+    /* --i drives the size ramp, data-cut the shape and the number of facets.
+       The stone carries the tier; the digits live in the text column, so a
+       thousand-day stone can't be mistaken for a one-day stone at a glance. */
     return `
-      <li class="rung ${cls}">
-        <span class="gem" data-len="${String(m).length}" aria-hidden="true"><span class="gem-n tnum">${m}</span></span>
+      <li class="rung ${cls}" style="--i:${i}">
+        <span class="gem" data-cut="${cutOf(i)}" aria-hidden="true"><span class="gem-body"></span></span>
         <span class="rung-body">
           <span class="rung-name">${esc(name)}</span>
           <span class="rung-days tnum">${plural(m, 'day')}</span>
@@ -220,6 +257,11 @@ function ladder(h, now) {
 function heatmap(h, now) {
   const { map, gridStart, today, firstTracked } = buildDays(h, now);
 
+  /* rank the depths that are actually on screen before drawing anything */
+  const depths = [];
+  for (const rec of map.values()) if (rec.state === 'clean') depths.push(rec.day);
+  const scale = banding(depths);
+
   let cells = '';
   let clean = 0, breaks = 0;
   for (let c = 0; c < WEEKS; c++) {
@@ -240,7 +282,7 @@ function heatmap(h, now) {
         cells += `<li class="cell is-relapse" title="${esc(label)} — a streak ended here after ${held}. You started again the same day." aria-label="${esc(label)}, restart after ${held}"></li>`;
       } else {
         clean++;
-        cells += `<li class="cell is-clean l${band(rec.day)}" title="${esc(label)} — clean, day ${rec.day}" aria-label="${esc(label)}, clean, day ${rec.day}"></li>`;
+        cells += `<li class="cell is-clean l${scale.band(rec.day)}" title="${esc(label)} — clean, day ${rec.day}" aria-label="${esc(label)}, clean, day ${rec.day}"></li>`;
       }
     }
   }
@@ -280,9 +322,11 @@ function heatmap(h, now) {
       </div>
 
       <ul class="heat-key" role="list">
-        <li class="heat-key-scale"><span>day 1</span>
+        <li class="heat-key-scale">
           <i class="cell is-clean l1"></i><i class="cell is-clean l2"></i><i class="cell is-clean l3"></i><i class="cell is-clean l4"></i>
-          <span>deep in a run</span></li>
+          <span>shallower to deeper into a run${clean
+            ? ` — <span class="tnum">day ${int(scale.min)} to day ${int(scale.max)}</span> in view`
+            : ''}</span></li>
         <li class="heat-key-item"><i class="cell is-relapse"></i><span>a restart</span></li>
         <li class="heat-key-item"><i class="cell is-empty"></i><span>not tracked</span></li>
       </ul>
@@ -290,11 +334,10 @@ function heatmap(h, now) {
 }
 
 function record(h, now, expanded) {
-  const best = store.bestMs(h);
+  const best = store.bestMs(h);          // always via the store, never h.bestMs
   const life = store.lifetimeMs(h);
   const tries = store.attempts(h);
   const cur = Math.max(0, now - h.startAt);
-  const currentIsBest = cur >= best && h.history.length > 0;
 
   const B = bigStat(best), L = bigStat(life);
 
@@ -305,8 +348,19 @@ function record(h, now, expanded) {
     .map((r, i) => ({ ...r, n: i + 1 }))
     .reverse();
 
+  /* Exactly one row may wear the crown. Picking the single longest attempt by
+     index — rather than testing each row against `best` — means a tie, or a
+     stored bestMs that disagrees with history, still badges one row and not
+     two. */
+  let crown = -1, longestPast = -1;
+  past.forEach((r, i) => { if (r.ms > longestPast) { longestPast = r.ms; crown = i; } });
+  const currentIsBest = cur >= longestPast;
+
+  /* Normalise against everything in play, so no bar can exceed its track even
+     if the stored record is stale. */
+  const top = Math.max(best, cur, longestPast, 1);
   /* every attempt gets a visible sliver — none of them was nothing */
-  const bar = (ms) => Math.min(100, Math.max(2, Math.round((ms / Math.max(best, 1)) * 100)));
+  const bar = (ms) => Math.min(100, Math.max(2, Math.round((ms / top) * 100)));
 
   const running = `
     <li class="att is-live">
@@ -316,21 +370,24 @@ function record(h, now, expanded) {
       </p>
       <span class="att-track" aria-hidden="true"><i style="width:${bar(cur)}%"></i></span>
       <p class="att-when tnum">${esc(shortDate(h.startAt))} → today</p>
-      ${currentIsBest ? `<p class="att-note att-note-best">This is the longest you have ever gone.</p>` : ''}
+      ${currentIsBest && past.length ? `<p class="att-note att-note-best">This is the longest you have ever gone.</p>` : ''}
     </li>`;
 
   const LIMIT = 4;
   const shown = expanded ? past : past.slice(0, LIMIT);
-  const items = shown.map((r) => `
-    <li class="att${r.ms >= best && !currentIsBest ? ' is-best' : ''}">
+  const items = shown.map((r, j) => {           // shown is a prefix of past
+    const isCrown = j === crown && !currentIsBest;
+    return `
+    <li class="att${isCrown ? ' is-best' : ''}">
       <p class="att-top">
         <span class="att-len tnum">${esc(dur(r.ms))}</span>
-        ${r.ms >= best && !currentIsBest ? `<span class="att-tag att-tag-quiet">Longest so far</span>` : `<span class="att-n tnum">attempt ${r.n}</span>`}
+        ${isCrown ? `<span class="att-tag att-tag-quiet">Longest so far</span>` : `<span class="att-n tnum">attempt ${r.n}</span>`}
       </p>
       <span class="att-track" aria-hidden="true"><i style="width:${bar(r.ms)}%"></i></span>
       <p class="att-when tnum">${esc(shortDate(r.startAt))} → ${esc(shortDate(r.endAt))}</p>
       ${r.note ? `<p class="att-note">${esc(r.note)}</p>` : ''}
-    </li>`).join('');
+    </li>`;
+  }).join('');
 
   const more = past.length > LIMIT
     ? `<button class="att-more" type="button" data-act="more" aria-expanded="${expanded}">
@@ -413,7 +470,8 @@ export function mountMilestones(rootEl) {
     if (!h) { rootEl.innerHTML = ''; sig = ''; return; }
 
     const now = Date.now();
-    const next = [h.id, store.streakDays(h, now), h.history.length, h.bestMs, expanded,
+    const next = [h.id, store.streakDays(h, now), h.history.length,
+                  Math.floor(store.bestMs(h) / DAY), expanded,
                   key(startOfDay(now))].join('|');
     if (!force && next === sig) return;
     sig = next;

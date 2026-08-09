@@ -35,6 +35,14 @@
   background:rgba(255,122,26,.11);
   border-color:rgba(255,122,26,.38);
 }
+.nav-ghost{
+  padding:9px 15px; border-radius:var(--r-pill);
+  font-size:13.5px; font-weight:600; letter-spacing:-.01em;
+  color:var(--ink-3); border:1px solid transparent;
+  transition:color var(--d-fast), background var(--d-fast), border-color var(--d-fast);
+}
+.nav-ghost:hover{ color:var(--ink); background:var(--surface); border-color:var(--line) }
+
 .nav-lock-dot{
   width:7px; height:7px; border-radius:50%;
   background:var(--e-400); box-shadow:0 0 10px var(--e-400);

@@ -73,6 +73,7 @@ export function mountRelapse(rootEl) {
 
   window.addEventListener('ember:open-relapse', e => open(e && e.detail));
   window.addEventListener('ember:tick', refresh);
+  window.addEventListener('resize', overflowHint);
   /* Any store write (including our own relapse) refreshes the live numbers but
      never rebuilds the DOM — rebuilding would eat what they are typing. */
   store.subscribe(refresh);
@@ -113,6 +114,7 @@ function render() {
 
   els = {
     scrim, panel,
+    body:  scrim.querySelector('.rl-body'),
     now:   scrim.querySelector('[data-live="now"]'),
     now2:  scrim.querySelector('[data-live="now2"]'),
     best:  scrim.querySelector('[data-live="best"]'),
@@ -132,6 +134,13 @@ function render() {
   }
 
   focusPanel();
+
+  if (els.body) {
+    els.body.addEventListener('scroll', overflowHint, { passive: true });
+    const det = scrim.querySelector('.rl-notewrap');
+    if (det) det.addEventListener('toggle', () => { overflowHint(); revealNote(det); });
+    overflowHint();
+  }
 
   /* Announce the aftermath a beat after the region exists, so the live region
      actually fires instead of being swallowed by the initial insertion. */
@@ -167,7 +176,7 @@ function confirmView() {
         <div class="rl-intro">
           <p class="rl-eyebrow label"><span class="rl-ico" aria-hidden="true">${esc(h.icon || '•')}</span>${esc(h.name)}</p>
           <h2 id="rl-title" class="rl-title display">Starting over is not starting from nothing.</h2>
-          <p id="rl-lede" class="rl-lede">You came here to tell the truth about a hard stretch. Most people skip that part. Here is exactly what it changes.</p>
+          <p id="rl-lede" class="rl-lede">You came here to tell the truth about a hard stretch. Most people skip that part.<span class="rl-lede-x"> Here is exactly what it changes.</span></p>
         </div>
 
         <section class="rl-block rl-reset" aria-labelledby="rl-reset-h">
@@ -201,7 +210,7 @@ function confirmView() {
           <p class="rl-keep-note">Both numbers read <em>exactly the same</em> after you confirm. Nothing you have already done gets taken back.</p>
           ${isBestNow ? `<p class="rl-keep-best">This run is your longest yet — confirming is what writes it in as your best ever.</p>` : ''}
           <p class="rl-keep-sub">${runs > 0
-            ? `Your ${runs} finished ${plural(runs, 'run')} stay in your history — Ember deletes none of them.`
+            ? `Your ${runs} finished ${plural(runs, 'run')} ${runs === 1 ? 'stays' : 'stay'} in your history — Ember deletes none of them.`
             : `This becomes the first run kept in your history — Ember deletes none of them.`}</p>
         </section>
 
@@ -323,6 +332,25 @@ function refresh() {
 
 function countNote() {
   if (els.count && els.note) els.count.textContent = `${els.note.value.length}/280`;
+}
+
+/** Marks the panel while content remains below the fold, so the cut fades. */
+function overflowHint() {
+  const b = els.body, p = els.panel;
+  if (!b || !p || !isOpen()) return;
+  const more = b.scrollHeight - b.scrollTop - b.clientHeight > 4;
+  if (more) p.dataset.more = '1'; else delete p.dataset.more;
+}
+
+/** Opening the note must never push its own privacy line out of sight. */
+function revealNote(det) {
+  const b = els.body;
+  if (!b || !det.open) return;
+  requestAnimationFrame(() => {
+    const over = det.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom;
+    if (over > 0) b.scrollTop += over + 12;
+    overflowHint();
+  });
 }
 
 /* ---------- interaction ---------- */

@@ -28,8 +28,8 @@
 .rl-panel{
   position:relative;
   width:min(560px,100%);
-  max-height:calc(100vh - 24px);
-  max-height:calc(100dvh - 24px);
+  max-height:calc(100vh - 16px);
+  max-height:calc(100dvh - 16px);
   display:flex;flex-direction:column;
   border-radius:var(--r-xl);
   box-shadow:0 40px 120px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03);
@@ -59,8 +59,18 @@
 .rl-x:hover{color:var(--ink);background:rgba(10,11,17,.9);border-color:var(--line-strong)}
 
 .rl-body{
-  padding:clamp(26px,4.4vw,38px) clamp(20px,4vw,34px) 8px;
+  padding:clamp(24px,4.4vw,34px) clamp(20px,4vw,34px) 6px;
   overflow-y:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent;
+}
+.rl-body::-webkit-scrollbar{width:6px}
+.rl-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+.rl-body::-webkit-scrollbar-track{background:transparent}
+/* when there really is more below, the last line dissolves instead of being
+   guillotined by the action bar (set from JS, only while scrollable) */
+.rl-panel[data-more] .rl-body{
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 38px),transparent);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 38px),transparent);
 }
 
 .rl-eyebrow{display:flex;align-items:center;gap:8px;color:var(--ink-3)}
@@ -155,10 +165,10 @@
   border:1px solid var(--line);border-radius:var(--r);
   background:var(--surface);padding:0 15px;
 }
-.rl-notewrap[open]{padding-bottom:14px}
+.rl-notewrap[open]{padding-bottom:12px}
 .rl-note-lab{
   display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;
-  padding:14px 0;
+  padding:13px 0;
   font-size:var(--t-sm);font-weight:600;color:var(--ink-2);
   transition:color var(--d-fast);
 }
@@ -171,7 +181,7 @@
 .rl-chev{margin-left:auto;color:var(--ink-4);transition:transform var(--d) var(--ease)}
 .rl-notewrap[open] .rl-chev{transform:rotate(180deg)}
 .rl-note{
-  display:block;width:100%;margin-top:2px;resize:vertical;min-height:82px;
+  display:block;width:100%;margin-top:2px;resize:vertical;height:76px;min-height:76px;
   padding:13px 15px;border-radius:var(--r);
   background:var(--surface);border:1px solid var(--line);
   color:var(--ink);font-size:var(--t-sm);line-height:1.55;
@@ -183,7 +193,7 @@
 .rl-note:focus-visible{outline:2px solid var(--e-400);outline-offset:2px}
 .rl-note-help{
   display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
-  margin-top:9px;font-size:var(--t-xs);color:var(--ink-4);line-height:1.5;
+  margin-top:7px;font-size:var(--t-xs);color:var(--ink-4);line-height:1.45;
 }
 .rl-count{color:var(--ink-4);font-variant-numeric:tabular-nums}
 
@@ -284,7 +294,7 @@
 @media (min-width:840px){
   .rl-panel{width:min(880px,100%)}
   .rl-scrim[data-view="confirm"] .rl-body{
-    display:grid;grid-template-columns:1.02fr .98fr;column-gap:30px;row-gap:20px;
+    display:grid;grid-template-columns:1.02fr .98fr;column-gap:30px;row-gap:16px;
     align-items:start;
   }
   .rl-scrim[data-view="confirm"] .rl-body > *{margin-top:0}
@@ -302,14 +312,29 @@
 
 @media (max-width:440px){
   .rl-body{padding-top:24px}
-  .rl-block{margin-top:18px}
+  .rl-block{margin-top:16px}
   .rl-title{font-size:25px;max-width:none;margin-top:11px}
-  .rl-lede{margin-top:11px}
-  .rl-reset{padding:14px 16px}
-  .rl-keep{padding:16px 16px 14px}
+  .rl-lede{margin-top:10px}
+  /* A phone has one screen's worth of attention. The consequence collapses to a
+     single line under the lede — the sticky consent line already spells it out —
+     so the permanence argument lands whole above the fold instead of being cut
+     mid-sentence. The desktop card is untouched. */
+  .rl-reset{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;
+    background:none;border:0;padding:0;margin-top:14px;
+  }
+  .rl-reset .label{flex:0 0 auto}
+  .rl-reset-row{margin-top:0;gap:10px}
+  .rl-from,.rl-to{font-size:17px}
+  .rl-note-line{display:none}
+  .rl-keep{padding:16px 16px 13px}
   .rl-keep-grid{gap:12px;margin-top:14px}
   .rl-stat-n{font-size:32px}
   .rl-stat-l{margin-top:5px}
+  .rl-keep-note{margin-top:14px;padding-top:12px}
+  .rl-keep-sub,.rl-keep-best{margin-top:7px}
+  .rl-lede-x{display:none}
+  .rl-note{min-height:74px}
   .rl-kept li{flex-wrap:wrap}
   .rl-kept i{width:100%;padding-left:29px;margin-top:-2px}
 }
@@ -323,8 +348,7 @@
    ════════════════════════════════════════════════════════════ */
 
 .cel-scrim{
-  position:fixed;inset:0;z-index:240;
-  display:grid;place-items:center;padding:24px;
+  position:fixed;inset:0;z-index:240;overflow:hidden;
   text-align:center;cursor:pointer;
   background:
     radial-gradient(90% 62% at 50% 30%, rgba(255,122,26,.22), transparent 64%),
@@ -338,10 +362,11 @@
 @keyframes cel-in{from{opacity:0}to{opacity:1}}
 @keyframes cel-out{from{opacity:1}to{opacity:0}}
 
-/* slow rotating light, centred on the gem and masked to a soft ring so it
-   reads as volumetric glow rather than a starburst */
+/* slow rotating light, centred on the whole poster and masked to a soft ring so
+   it reads as volumetric glow rather than a starburst — and so the canvas is
+   filled with light instead of empty black */
 .cel-rays{
-  position:absolute;left:50%;top:50%;width:min(112vw,760px);aspect-ratio:1;
+  position:absolute;left:50%;top:50%;width:min(132vw,150vh,1500px);aspect-ratio:1;
   translate:-50% -50%;pointer-events:none;opacity:.26;
   background:repeating-conic-gradient(from 0deg,
     rgba(255,157,77,.13) 0deg 1.8deg, transparent 1.8deg 16deg);
@@ -365,24 +390,40 @@
   100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.15)}
 }
 
+/* The poster: the number is the subject and it fills the canvas. The head block
+   is optically centred in everything above the foot, and the foot sits on the
+   bottom margin, so there is no dead third anywhere. */
 .cel-stage{
-  position:relative;display:flex;flex-direction:column;align-items:center;
-  max-width:min(520px,100%);
+  position:relative;height:100%;width:min(1180px,100%);margin:0 auto;
+  padding:clamp(18px,3.4vh,40px) clamp(18px,4vw,40px) clamp(16px,3vh,34px);
+  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;
+  row-gap:clamp(14px,2.6vh,28px);
 }
-.cel-stage > *{animation:cel-rise .7s var(--ease-out) both}
-.cel-stage > *:nth-child(1){animation-delay:.02s}
-.cel-stage > *:nth-child(2){animation-delay:.16s}
-.cel-stage > *:nth-child(3){animation-delay:.22s}
-.cel-stage > *:nth-child(4){animation-delay:.30s}
-.cel-stage > *:nth-child(5){animation-delay:.38s}
-.cel-stage > *:nth-child(6){animation-delay:.46s}
-.cel-stage > *:nth-child(7){animation-delay:.54s}
-.cel-stage > *:nth-child(8){animation-delay:.62s}
+.cel-head{
+  position:relative;align-self:center;
+  display:flex;flex-direction:column;align-items:center;
+  width:100%;max-width:100%;
+}
+.cel-foot{
+  align-self:end;display:flex;flex-direction:column;align-items:center;
+}
+.cel-medal,.cel-tier,.cel-num,.cel-unit,.cel-line,.cel-also,.cel-foot > *{
+  animation:cel-rise .7s var(--ease-out) both;
+}
+.cel-medal{animation-delay:.02s}
+.cel-tier {animation-delay:.16s}
+.cel-num  {animation-delay:.22s}
+.cel-unit {animation-delay:.30s}
+.cel-line {animation-delay:.38s}
+.cel-also {animation-delay:.46s}
+.cel-foot > *:nth-child(1){animation-delay:.52s}
+.cel-foot > *:nth-child(2){animation-delay:.58s}
+.cel-foot > *:nth-child(3){animation-delay:.64s}
 @keyframes cel-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* the gem */
 .cel-medal{
-  position:relative;width:126px;height:126px;border-radius:50%;
+  position:relative;width:112px;height:112px;border-radius:50%;
   display:grid;place-items:center;
   border:1px solid var(--line-strong);
   background:
@@ -413,29 +454,32 @@
   to{transform:scale(1.04) translateY(-1px);filter:brightness(1.1)}
 }
 
-.cel-tier{margin-top:26px;color:var(--e-200)}
+.cel-tier{margin-top:clamp(16px,3.4vh,28px);color:var(--e-200)}
+/* sized off the digit count so one digit and four digits both reach the
+   margins instead of one of them rattling around in the middle */
 .cel-num{
-  margin-top:6px;font-size:var(--t-hero);line-height:.92;
+  margin-top:2px;line-height:.86;
+  font-size:min(calc(94vw / var(--digits,2)), 52vh, 460px);
   background:var(--ember-grad);-webkit-background-clip:text;background-clip:text;
-  filter:drop-shadow(0 12px 46px rgba(255,122,26,.4));
+  filter:drop-shadow(0 16px 70px rgba(255,122,26,.45));
 }
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .cel-num{color:transparent}
 }
 .cel-unit{
-  margin-top:2px;font-size:clamp(15px,2.2vw,18px);font-weight:600;
-  letter-spacing:-.02em;color:var(--ink);
+  margin-top:6px;font-size:clamp(17px,2.5vw,30px);font-weight:600;
+  letter-spacing:-.025em;color:var(--ink);
 }
 .cel-line{
-  margin-top:16px;font-size:var(--t-sm);line-height:1.6;color:var(--ink-2);
-  max-width:34ch;
+  margin-top:clamp(12px,2.6vh,20px);font-size:clamp(14px,1.25vw,17px);
+  line-height:1.55;color:var(--ink-2);max-width:56ch;
 }
-.cel-also{margin-top:12px;font-size:var(--t-xs);color:var(--ink-4);letter-spacing:.04em}
-.cel-done{margin-top:26px;cursor:pointer}
-.cel-next{margin-top:14px;font-size:var(--t-xs);color:var(--ink-4)}
+.cel-also{margin-top:10px;font-size:var(--t-xs);color:var(--ink-4);letter-spacing:.04em}
+.cel-done{cursor:pointer}
+.cel-next{margin-top:13px;font-size:var(--t-xs);color:var(--ink-4)}
 
 .cel-timer{
-  display:block;width:132px;height:1px;margin-top:22px;
+  display:block;width:132px;height:1px;margin-top:18px;
   background:var(--line);overflow:hidden;
 }
 .cel-timer i{
@@ -447,17 +491,26 @@
 .cel-scrim.is-held .cel-timer i{animation-play-state:paused}
 .cel-scrim.is-held .cel-timer{opacity:.35}
 
-@media (max-width:420px){
-  .cel-medal{width:104px;height:104px}
-  .cel-flame{width:42px;height:42px}
-  .cel-tier{margin-top:20px}
-  .cel-num{font-size:68px}
-  .cel-line{max-width:28ch}
+@media (max-width:440px){
+  .cel-medal{width:118px;height:118px}
+  .cel-flame{width:48px;height:48px}
+  .cel-line{max-width:32ch}
+  .cel-unit{margin-top:10px}
+  .cel-num{font-size:min(calc(94vw / var(--digits,2)), 44vh, 320px)}
+}
+/* short and wide (landscape phones, small laptops): keep the poster on screen */
+@media (max-height:620px){
+  .cel-medal{width:76px;height:76px}
+  .cel-flame{width:32px;height:32px}
+  .cel-num{font-size:min(calc(90vw / var(--digits,2)), 30vh)}
+  .cel-line{display:none}
+  .cel-timer{margin-top:12px}
 }
 
 /* ---- reduced motion: keep the moment, drop the movement ---- */
 @media (prefers-reduced-motion: reduce){
-  .rl-panel,.rl-scrim,.cel-scrim,.cel-stage > *{animation:none}
+  .rl-panel,.rl-scrim,.cel-scrim{animation:none}
+  .cel-medal,.cel-tier,.cel-num,.cel-unit,.cel-line,.cel-also,.cel-foot > *{animation:none}
   .rl-relight svg,.rl-relight-glow{animation:none}
   .cel-rays,.cel-particles,.cel-ring,.cel-timer{display:none}
   .cel-core,.cel-flame{animation:none}

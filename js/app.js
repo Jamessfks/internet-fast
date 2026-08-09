@@ -9,6 +9,7 @@ import { mountRelapse }    from './relapse.js';
 import { mountLock }       from './lock.js';
 import { mountOnboarding } from './onboarding.js';
 import { mountCelebrate }  from './celebrate.js';
+import { mountHabits }     from './habits.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -19,17 +20,21 @@ mountRelapse($('relapse-root'));
 mountLock($('lock-root'));
 mountOnboarding($('onboarding-root'));
 mountCelebrate($('celebrate-root'));
+mountHabits($('habits-root'));
 
 /* nav actions reflect lock state */
 function renderNav() {
   const l = store.lockStatus();
-  $('navActions').innerHTML = l.active
+  const habits = store.get().habits.length
+    ? `<button class="nav-ghost" data-act="habits">Habits</button>` : '';
+  $('navActions').innerHTML = habits + (l.active
     ? `<button class="nav-lock is-on" data-act="lock" title="A commitment lock is running">
          <span class="nav-lock-dot"></span>Locked</button>`
-    : `<button class="nav-lock" data-act="lock">Commitment lock</button>`;
+    : `<button class="nav-lock" data-act="lock">Commitment lock</button>`);
 }
 $('navActions').addEventListener('click', (e) => {
-  if (e.target.closest('[data-act="lock"]')) window.dispatchEvent(new CustomEvent('ember:open-lock'));
+  if (e.target.closest('[data-act="lock"]'))   window.dispatchEvent(new CustomEvent('ember:open-lock'));
+  if (e.target.closest('[data-act="habits"]')) window.dispatchEvent(new CustomEvent('ember:open-habits'));
 });
 
 /* erasing everything is destructive, so the lock guards it too */

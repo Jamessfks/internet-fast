@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T02:50:57.074911+00:00",
-  "round": 3,
-  "phase": "Round 3 \u2014 all 6 pieces now judged; 2 builders rebuilding",
+  "updated": "2026-08-09T03:10:33.150094+00:00",
+  "round": 4,
+  "phase": "Round 4 \u2014 full speed: 6 agents in flight",
   "bar": [
     {
       "name": "Opal",
@@ -59,26 +59,18 @@
     {
       "id": "onboarding",
       "name": "Onboarding / first run",
-      "status": "critiqued",
-      "round": 1,
+      "status": "building",
+      "round": 2,
       "verdict": "",
       "gap": "Self-reported: per-habit start dates buried two disclosures deep \u2014 but different quit-dates is the NORMAL case for multi-habit."
     },
     {
-      "id": "craft",
-      "name": "Visual system + motion",
+      "id": "habits",
+      "name": "Habit manager (edit/delete)",
       "status": "building",
       "round": 1,
       "verdict": "",
-      "gap": ""
-    },
-    {
-      "id": "mobile",
-      "name": "Mobile / responsive",
-      "status": "building",
-      "round": 1,
-      "verdict": "",
-      "gap": ""
+      "gap": "NEW \u2014 makes the lock's delete + back-date guards real. Both had zero call sites."
     }
   ],
   "log": [
@@ -225,6 +217,22 @@
     {
       "t": "06:42",
       "msg": "ALL SIX PIECES HAVE NOW BEEN JUDGED. Score so far: 1 win (relapse desktop), 1 split (rail), the rest to the bar."
+    },
+    {
+      "t": "06:55",
+      "msg": "Dashboard correction: dropped the 'visual system' and 'mobile' placeholder rows. They never had a builder or critic \u2014 craft and both viewports are judged inside every piece, so showing them as 'building' was inaccurate."
+    },
+    {
+      "t": "07:10",
+      "msg": "USER CALL: ship the delete-habit UI behind the guard. Extended to a full habit manager \u2014 setStartAt ALSO had zero call sites, so 'back-dating' was a guard over a feature that did not exist either."
+    },
+    {
+      "t": "07:12",
+      "msg": "FULL SPEED \u2014 6 agents in flight: habit manager (new), milestones r2, relapse r2, onboarding r2, hero 4th judging, rail re-judge."
+    },
+    {
+      "t": "07:15",
+      "msg": "Caught a self-inflicted hazard: app.js imported habits.js before it existed, which blanks the whole page. Wrote placeholders so the five agents testing the live app were not silently poisoned."
     }
   ]
 }
