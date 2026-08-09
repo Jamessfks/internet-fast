@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T02:32:35.001322+00:00",
+  "updated": "2026-08-09T02:50:57.074911+00:00",
   "round": 3,
-  "phase": "Round 3 \u2014 lock judged; batch 2 critics dispatched",
+  "phase": "Round 3 \u2014 all 6 pieces now judged; 2 builders rebuilding",
   "bar": [
     {
       "name": "Opal",
@@ -35,18 +35,18 @@
     {
       "id": "milestones",
       "name": "Milestones + calendar",
-      "status": "critiqued",
-      "round": 1,
-      "verdict": "",
-      "gap": "Self-reported: heatmap warmth budget \u2014 a long streak saturates every cell and out-shouts the milestone gems (hierarchy inversion)."
+      "status": "building",
+      "round": 2,
+      "verdict": "BAR WINS (both)",
+      "gap": "All 15 tiers are the identical 42px orange square with a different digit \u2014 a 365-day gem is pixel-identical to a 1-day gem. Needs real material escalation."
     },
     {
       "id": "relapse",
       "name": "Relapse + reset flow",
-      "status": "critiqued",
-      "round": 1,
-      "verdict": "",
-      "gap": "Self-reported: at 375px the confirm view scrolls ~330px, so the sentence carrying the whole emotional argument sits below the fold."
+      "status": "building",
+      "round": 2,
+      "verdict": "SPLIT \u2014 OURS WINS DESKTOP (first blind win). Bar wins mobile + both celebration.",
+      "gap": "At 375px the confirm severs its own core argument mid-clause: last line of the permanence sentence sits at y599-614 vs a fold at y594, with 311px hidden and no affordance."
     },
     {
       "id": "lock",
@@ -209,6 +209,22 @@
     {
       "t": "06:05",
       "msg": "Fixed 3 by hand: bypass closed (adding while locked now starts at 0 days, not 90), threshold re-rolls on every scramble (78/62/89/70 observed), desktop horizontal overflow 416px -> 0."
+    },
+    {
+      "t": "06:30",
+      "msg": "CRITIC \u2014 relapse: FIRST BLIND WIN. Desktop beat the bar; no red, no shaming, and it volunteers 'there is no half-step, and we will not invent one'. Mobile lost: the core argument is cut mid-clause above a fully visible confirm button."
+    },
+    {
+      "t": "06:34",
+      "msg": "CRITIC \u2014 milestones: BAR WINS both. Heatmap saturation CONFIRMED \u2014 at 400 days all 176 cells resolve to ONE class, so a promised 4-step ramp renders as a flat orange block 2.5x the gem area."
+    },
+    {
+      "t": "06:40",
+      "msg": "Fixed bestMs drift in store.js + picker.js: the record is now derived from history, so it can never report a best shorter than a run in the habit's own history."
+    },
+    {
+      "t": "06:42",
+      "msg": "ALL SIX PIECES HAVE NOW BEEN JUDGED. Score so far: 1 win (relapse desktop), 1 split (rail), the rest to the bar."
     }
   ]
 }

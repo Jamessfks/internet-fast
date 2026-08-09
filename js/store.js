@@ -135,7 +135,16 @@ export function breakdown(h, now = Date.now()) {
   };
 }
 
-export function bestMs(h) { return Math.max(h.bestMs, streakMs(h)); }
+/* Derived from history rather than trusting the cached field. relapse() keeps
+ * h.bestMs up to date, but nothing enforces it, so any state that arrives by
+ * another route can claim a best shorter than a run sitting in its own history
+ * — which showed "41 days, best ever" directly above a listed 103-day attempt,
+ * normalised every history bar against the wrong maximum, and badged two rows
+ * "longest so far". Reading the record off the record cannot drift. */
+export function bestMs(h) {
+  const inHistory = h.history.reduce((m, r) => Math.max(m, r.ms || 0), 0);
+  return Math.max(h.bestMs || 0, inHistory, streakMs(h));
+}
 
 /** Next milestone and progress toward it — the loss-aversion engine. */
 export function nextMilestone(h, now = Date.now()) {

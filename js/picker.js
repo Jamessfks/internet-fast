@@ -34,7 +34,11 @@ const FRAGILE_BELOW = 0.34;
 
 function standingOf(h) {
   const cur = Math.max(0, Date.now() - h.startAt);
-  const best = Math.max(h.bestMs || 0, cur);   // the run can never exceed its own track
+  /* Fold history in for the same reason store.bestMs() does: a cached bestMs
+     shorter than a run in the habit's own history would size the track wrong
+     and make a mediocre streak read as a record. */
+  const inHistory = (h.history || []).reduce((m, r) => Math.max(m, r.ms || 0), 0);
+  const best = Math.max(h.bestMs || 0, inHistory, cur);  // never exceeds its own track
   if (best <= 0) return { level: 0, record: false, fragile: false };
   const level = Math.log10(cur / DAY + 1) / Math.log10(best / DAY + 1);
   const clamped = Math.min(1, Math.max(0, level));
