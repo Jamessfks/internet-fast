@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T01:55:22.758625+00:00",
+  "updated": "2026-08-09T02:05:19.417375+00:00",
   "round": 2,
-  "phase": "Round 2 \u2014 hero inverted + standing gauge landed (finished by hand after session limit)",
+  "phase": "Round 2 \u2014 staggered relaunch, batch 1 of 3",
   "bar": [
     {
       "name": "Opal",
@@ -19,7 +19,7 @@
     {
       "id": "streak",
       "name": "Streak counter (hero)",
-      "status": "built",
+      "status": "critiqued",
       "round": 2,
       "verdict": "BAR WINS (desktop + mobile)",
       "gap": "Round-2 rebuild landed: number is now the poster, fire behind it, dial retired for a shallow arc. Needs re-critique."
@@ -173,6 +173,14 @@
     {
       "t": "04:45",
       "msg": "METHOD WARNING: the pane's tab reports visibilityState=hidden, which PAUSES CSS transitions and freezes them at start values. This produced two false bug readings. Critics measuring in this pane may be affected."
+    },
+    {
+      "t": "04:55",
+      "msg": "STAGGERED RELAUNCH after the session limit \u2014 2 agents at a time instead of 6. Batch 1: hero RE-critique (did round 2 beat the bar?) + lock critic (never judged)."
+    },
+    {
+      "t": "04:56",
+      "msg": "All critics now instructed to kill transitions before measuring, so a backgrounded tab can't freeze animated end-states and produce false readings."
     }
   ]
 }
