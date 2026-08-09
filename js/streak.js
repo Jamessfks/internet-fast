@@ -478,8 +478,8 @@ export function mountStreak(rootEl) {
 
     /* just cleared one — say so, instead of quietly resetting to "0 progress" */
     if (m.prev > 0 && raw < 0.02) {
-      return `<b>${m.prev} days</b> cleared. <b>${m.daysLeft} more</b> ` +
-             `to your <b>${m.next}-day</b> mark.`;
+      return `<b>${m.prev} ${m.prev === 1 ? 'day' : 'days'}</b> cleared. ` +
+             `<b>${m.daysLeft} more</b> to your <b>${m.next}-day</b> mark.`;
     }
 
     return `<b>${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'}</b> ` +

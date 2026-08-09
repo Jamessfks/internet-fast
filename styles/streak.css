@@ -13,16 +13,32 @@
    ========================================================================== */
 
 .streak-mount{
-  --dial: 156px;              /* diameter of the ember dial */
+  --dial: 156px;              /* retired dial; kept only for the empty state */
+  --t-hero-max: 232px;        /* ceiling for the width-fitted number */
   position: relative;
   padding: 58px 0 74px;
 }
-@media (min-width: 600px){ .streak-mount{ --dial: 184px; padding: 92px 0 108px } }
-@media (min-width: 900px){ .streak-mount{ --dial: 208px; padding: 120px 0 136px } }
+@media (min-width: 600px){ .streak-mount{ --dial: 184px; --t-hero-max: 288px; padding: 84px 0 96px } }
+@media (min-width: 900px){ .streak-mount{ --dial: 208px; --t-hero-max: 320px; padding: 96px 0 104px } }
+
+/* The stage owns the flame. Without this rule .st-flame's containing block is
+   whatever ancestor happens to have a transform — which, absurdly, was the
+   entrance ANIMATION. Kill the animation (as prefers-reduced-motion does) and
+   the flame fell 619px into dead space and blew 102px of horizontal overflow
+   through the page. Position it explicitly so the layout does not depend on
+   motion being enabled. */
+.st-stage{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  isolation: isolate;
+}
 
 .st{
   --grow: 0;                  /* 0 → 1, set by JS from streak length */
   --p: 0;                     /* milestone progress, floored by ARC_FLOOR in JS */
+  --digits: 2;                /* digit count, written by JS each day change */
   --st-ember: 255,122,26;     /* --e-500, as a triplet so filters can hold alpha */
   --st-warm:  255,207,154;    /* --e-200 */
   display: flex;
@@ -192,15 +208,15 @@
 .fl-spark.s3{ --sd: 5.3s; --sdl: -4.1s; --sx: 3px }
 
 /* spark count is the reward for a longer streak */
-.st-dial[data-tier="0"] .fl-spark{ display: none }
-.st-dial[data-tier="1"] .fl-spark.s2,
-.st-dial[data-tier="1"] .fl-spark.s3{ display: none }
-.st-dial[data-tier="2"] .fl-spark.s3{ display: none }
+.st-stage[data-tier="0"] .fl-spark{ display: none }
+.st-stage[data-tier="1"] .fl-spark.s2,
+.st-stage[data-tier="1"] .fl-spark.s3{ display: none }
+.st-stage[data-tier="2"] .fl-spark.s3{ display: none }
 
 /* dormant: nothing to burn yet */
-.st-dial.is-dormant .fl{ opacity: .3; filter: none }
-.st-dial.is-dormant .st-aura{ opacity: .06 }
-.st-dial.is-dormant .st-ring-head{ display: none }
+.st-stage.is-dormant .fl{ opacity: .3; filter: none }
+.st-stage.is-dormant .st-aura{ opacity: .06 }
+.st-stage.is-dormant .st-ring-head{ display: none }
 
 /* ==========================================================================
    The number. The single biggest thing on the page.
@@ -219,7 +235,14 @@
 .od{
   display: flex; justify-content: center; align-items: flex-start;
   min-height: 1em;
-  font-size: var(--t-hero); font-weight: 900; line-height: 1;
+  /* Width-fitted, not capped. A flat clamp() sized the number by VIEWPORT, so a
+     two-digit streak occupied 17% of a phone screen while Opal's mere subtitle
+     takes 65%+. Inter 900 tabular advances ~0.6em per digit at this tracking,
+     so dividing the usable column by (digits x 0.73) lands the figure at ~72%
+     of the column at every digit count — the number sets its own size, and 1200
+     is as much of a poster as 24 is. */
+  font-size: clamp(56px, (100vw - 44px) / (var(--digits) * 0.73), var(--t-hero-max));
+  font-weight: 900; line-height: 1;
   letter-spacing: var(--track-tight);
   font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
   margin-right: var(--track-tight);   /* absorb the trailing letter-space */

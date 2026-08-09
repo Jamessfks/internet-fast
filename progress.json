@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T02:05:19.417375+00:00",
-  "round": 2,
-  "phase": "Round 2 \u2014 staggered relaunch, batch 1 of 3",
+  "updated": "2026-08-09T02:23:35.872316+00:00",
+  "round": 3,
+  "phase": "Round 3 \u2014 hero width-fitted; lock critic still running",
   "bar": [
     {
       "name": "Opal",
@@ -19,10 +19,10 @@
     {
       "id": "streak",
       "name": "Streak counter (hero)",
-      "status": "critiqued",
-      "round": 2,
-      "verdict": "BAR WINS (desktop + mobile)",
-      "gap": "Round-2 rebuild landed: number is now the poster, fire behind it, dial retired for a shallow arc. Needs re-critique."
+      "status": "built",
+      "round": 3,
+      "verdict": "Round 2 LOST again (bar wins both) \u2014 root cause fixed in round 3",
+      "gap": "Fixed: --digits was a no-op so the number stayed 56px. Now width-fits to 67.5% of viewport (was 17.9%). Needs re-critique."
     },
     {
       "id": "picker",
@@ -181,6 +181,18 @@
     {
       "t": "04:56",
       "msg": "All critics now instructed to kill transitions before measuring, so a backgrounded tab can't freeze animated end-states and produce false readings."
+    },
+    {
+      "t": "05:20",
+      "msg": "CRITIC \u2014 hero re-judge: BAR STILL WINS. Number was byte-for-byte the same 56px that lost round 1. Root cause: JS wrote --digits, no CSS ever read it, so the size stayed a flat clamp()."
+    },
+    {
+      "t": "05:22",
+      "msg": "Critic also found .st-stage had NO css rule at all \u2014 the flame was only behind the number because the ENTRANCE ANIMATION created its containing block. Under prefers-reduced-motion it fell 619px and blew 102px of horizontal overflow."
+    },
+    {
+      "t": "05:35",
+      "msg": "Fixed all 4 by hand: width-fitted number via --digits (67.5% of vw, was 17.9%; number now 7x a habit chip, was 0.43x), real .st-stage rule (flameParent=st-stage, overflow 0 under reduced motion), retargeted dead .st-dial tier gates onto .st-stage, and the '1 days cleared' grammar."
     }
   ]
 }
