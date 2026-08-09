@@ -2,6 +2,12 @@
 
 **🌐 Landing page: https://jamessfks.github.io/internet-fast/**
 
+> **Also in this repo: [Ember](streak-site/) — the web companion.** A no-signup
+> site that counts the days you didn't break, for as many bad habits as you're
+> quitting at once. It ports this app's commitment lock — the timed lockout, the
+> hidden 0–99 number, the scramble — into the browser, where it guards your
+> streak instead of your internet.
+
 A minimalist macOS app that **bans the entire computer's internet** for a set
 time (default 24 hours) to help break screen-time habits. The interface is a
 tiny localhost website that shows the time remaining.
