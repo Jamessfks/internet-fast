@@ -450,7 +450,7 @@ function render() {
     ackbox: sheet.querySelector('.hb-ackbox'),
     go:     sheet.querySelector('.hb-go'),
     prev:   sheet.querySelector('.hb-preview'),
-    clock:  sheet.querySelector('[data-r="clock"]'),
+    clock:  sheet.querySelector('[data-hb="clock"]'),
   };
   if (refs.date) refs.date.value = draftISO;
   if (refs.ackbox) refs.ackbox.checked = ack;
@@ -510,7 +510,7 @@ function lockPanel() {
       <span class="hb-lock-i" aria-hidden="true">${I.lock}</span>
       <div class="hb-lock-h">
         <p class="hb-lock-t">A commitment lock is running.</p>
-        <p class="hb-lock-c mono tnum" data-r="clock"></p>
+        <p class="hb-lock-c mono tnum" data-hb="clock"></p>
       </div>
     </div>
     <ul class="hb-guards">
@@ -560,8 +560,8 @@ function viewList() {
             active ? '<span class="hb-badge">Showing</span>' : ''}
         </p>
         <p class="hb-stats">
-          <span class="hb-stat"><b class="tnum" data-r="cur" data-id="${id}">${esc(dur(cur))}</b> clean</span>
-          <span class="hb-stat">best <b class="tnum" data-r="best" data-id="${id}">${esc(dur(best))}</b>${
+          <span class="hb-stat"><b class="tnum" data-hb="cur" data-id="${id}">${esc(dur(cur))}</b> clean</span>
+          <span class="hb-stat">best <b class="tnum" data-hb="best" data-id="${id}">${esc(dur(best))}</b>${
             isRecord ? '<i class="hb-now">now</i>' : ''}</span>
           ${tries > 1 ? `<span class="hb-stat hb-quiet">${tries} attempts</span>` : ''}
         </p>
@@ -765,7 +765,7 @@ function viewDelete() {
         <span class="hb-lock-i" aria-hidden="true">${I.lock}</span>
         <div class="hb-lock-h">
           <p class="hb-lock-t">Your commitment lock is holding this one.</p>
-          <p class="hb-lock-c mono tnum" data-r="clock"></p>
+          <p class="hb-lock-c mono tnum" data-hb="clock"></p>
         </div>
       </div>
       <p class="hb-lock-n">Deleting a habit is one of the three things you locked, so there is no delete
@@ -835,11 +835,11 @@ function paint() {
   }
 
   if (view === 'list') {
-    sheet.querySelectorAll('[data-r="cur"]').forEach((n) => {
+    sheet.querySelectorAll('[data-hb="cur"]').forEach((n) => {
       const h = store.getHabit(n.dataset.id);
       if (h) n.textContent = dur(Math.max(0, Date.now() - h.startAt));
     });
-    sheet.querySelectorAll('[data-r="best"]').forEach((n) => {
+    sheet.querySelectorAll('[data-hb="best"]').forEach((n) => {
       const h = store.getHabit(n.dataset.id);
       if (h) n.textContent = dur(store.bestMs(h));
     });

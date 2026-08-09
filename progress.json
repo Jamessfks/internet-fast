@@ -1,6 +1,6 @@
 {
   "product": "Ember",
-  "updated": "2026-08-09T03:23:50.100733+00:00",
+  "updated": "2026-08-09T03:25:11.724486+00:00",
   "round": 4,
   "phase": "Round 4 \u2014 2 pieces now WIN a viewport each; mobile fold is the shared enemy",
   "bar": [
@@ -43,10 +43,10 @@
     {
       "id": "relapse",
       "name": "Relapse + reset flow",
-      "status": "building",
+      "status": "built",
       "round": 2,
       "verdict": "SPLIT \u2014 OURS WINS DESKTOP (first blind win). Bar wins mobile + both celebration.",
-      "gap": "At 375px the confirm severs its own core argument mid-clause: last line of the permanence sentence sits at y599-614 vs a fold at y594, with 311px hidden and no affordance."
+      "gap": "Round-2 landed: permanence argument now 133px ABOVE the fold (was 20px below). Celebration 39% of viewport width (was 25%), dead space 40%->19.7%. Needs re-critique."
     },
     {
       "id": "lock",
@@ -265,6 +265,18 @@
     {
       "t": "08:16",
       "msg": "TENSION FOUND ACROSS PIECES: the mobile grid that WON the rail its verdict is exactly what LOSES the hero its mobile verdict \u2014 412px of an 812px fold, nine numbers before the one meant to be enormous."
+    },
+    {
+      "t": "08:30",
+      "msg": "BUILDER \u2014 relapse r2: the sentence carrying the whole emotional argument moved from y599-614 (below a 594 fold) to y450-465. Clearance -20px -> +133px. Desktop card deliberately untouched, since desktop already won."
+    },
+    {
+      "t": "08:32",
+      "msg": "Celebration rebuilt as a poster: number sized off digit count, 39.0% of viewport width at desktop (was ~25%), combined dead space 40% -> 19.7%."
+    },
+    {
+      "t": "08:34",
+      "msg": "It found 2 robustness bugs while measuring: the count-up froze at '0' in a throttled tab, and a dismissed overlay could leave an invisible click-blocker. Both fixed."
     }
   ]
 }
