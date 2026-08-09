@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "ember",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4610", "--directory", "streak-site"],
+      "port": 4610
+    },
+    {
       "name": "docs",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "4599", "--directory", "docs"],
