@@ -22,6 +22,9 @@
 
 .st{
   --grow: 0;                  /* 0 → 1, set by JS from streak length */
+  --p: 0;                     /* milestone progress, floored by ARC_FLOOR in JS */
+  --st-ember: 255,122,26;     /* --e-500, as a triplet so filters can hold alpha */
+  --st-warm:  255,207,154;    /* --e-200 */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -378,4 +381,57 @@
   .fl-spark{ animation: none !important; opacity: 0 !important }
   .od-strip, .st-ring-arc, .st-ring-head, .st-flame,
   .st-aura, .st-count::before{ transition: none !important }
+}
+
+/* ==========================================================================
+   Milestone arc
+   --------------------------------------------------------------------------
+   The old dial was the piece the critic killed: at every breakpoint it out-
+   scaled the number it was supposed to serve. This is its replacement — a
+   shallow curve beneath the count that costs almost no vertical space, so the
+   number keeps the whole stage.
+
+   Progress rides --p, written on .st by the render pass. pathLength="100" on
+   both paths lets the dash maths stay in plain percentages no matter what the
+   real curve measures. --p is floored at 0.06 in JS so that clearing a
+   milestone never renders as an empty arc on the best day you have had.
+   ========================================================================== */
+
+.st-arc{
+  display: block;
+  width: min(336px, 76%);
+  height: auto;
+  margin: 20px auto 0;
+  overflow: visible;                       /* the head dot rides past the ends */
+}
+
+.st-arc-track,
+.st-arc-fill{ fill: none; stroke-linecap: round; }
+
+.st-arc-track{ stroke: var(--line-strong); stroke-width: 2.5; }
+
+.st-arc-fill{
+  stroke: url(#em-arc-g);
+  stroke-width: 3.25;
+  /* pathLength="100" maps the curve to 100 user units. The *1px is load-bearing:
+     a bare calc() here yields a unitless number, which CSS rejects for
+     stroke-dashoffset, and the arc silently renders empty. */
+  stroke-dasharray: 100px;
+  stroke-dashoffset: calc((100 - var(--p) * 100) * 1px);
+  filter: drop-shadow(0 0 6px rgba(var(--st-ember), .45));
+  transition: stroke-dashoffset var(--d-slow) var(--ease-out);
+}
+
+/* The .em-rg0/1/2 stops are already declared above for the retired dial and are
+   reused verbatim by this arc's gradient — deliberately not redeclared here. */
+
+.st-arc-head{ transition: transform var(--d-slow) var(--ease-out); }
+.st-arc-head circle{
+  fill: var(--e-200);
+  filter: drop-shadow(0 0 7px rgba(var(--st-warm), .85));
+}
+
+@media (prefers-reduced-motion: reduce){
+  .st-arc-fill,
+  .st-arc-head{ transition: none; }
 }

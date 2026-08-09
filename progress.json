@@ -1,8 +1,8 @@
 {
   "product": "Ember",
-  "updated": "2026-08-08T10:14:50.208585+00:00",
+  "updated": "2026-08-09T01:55:22.758625+00:00",
   "round": 2,
-  "phase": "Round 2 \u2014 hero rebuilding, 5 critics in flight",
+  "phase": "Round 2 \u2014 hero inverted + standing gauge landed (finished by hand after session limit)",
   "bar": [
     {
       "name": "Opal",
@@ -19,18 +19,18 @@
     {
       "id": "streak",
       "name": "Streak counter (hero)",
-      "status": "building",
+      "status": "built",
       "round": 2,
       "verdict": "BAR WINS (desktop + mobile)",
-      "gap": "The number is not the biggest thing on screen - the flame dial is (dial 156px vs number 56px at mobile = 2.8x the subject). Invert: number to clamp(120px,30vw,340px), demote dial to a glow BEHIND the number."
+      "gap": "Round-2 rebuild landed: number is now the poster, fire behind it, dial retired for a shallow arc. Needs re-critique."
     },
     {
       "id": "picker",
       "name": "Multi-habit picker rail",
-      "status": "building",
+      "status": "built",
       "round": 2,
       "verdict": "SPLIT \u2014 ours wins desktop, bar wins mobile",
-      "gap": "Flame restates the number instead of encoding RISK. A 3-day streak after a 400-day loss looks identical to a fresh 3-day streak. Drive heat off bestMs/history = fragile vs established."
+      "gap": "Round-2 rebuild landed: gauge now encodes standing vs personal best (fragile/record), not day count. Mobile grid reflow still outstanding."
     },
     {
       "id": "milestones",
@@ -157,6 +157,22 @@
     {
       "t": "04:00",
       "msg": "Rail sent back: encode risk not repetition, reflow to a grid under 640px, uniform pitch, stop selection opacity corrupting the gauge."
+    },
+    {
+      "t": "04:20",
+      "msg": "SESSION LIMIT killed 2 builders + 3 critics mid-flight. Nothing corrupted; both partial rewrites were coherent and kept."
+    },
+    {
+      "t": "04:35",
+      "msg": "Finished both partials by hand: added the missing st-arc CSS, and completed the picker JS side (standingOf) so the gauge matches its rewritten CSS."
+    },
+    {
+      "t": "04:40",
+      "msg": "Verified: Smoking 3d/best 400d -> level 0.231 FRAGILE; Alcohol 95d/best 95d -> level 1.0 RECORD. The gauge and the number can now disagree, which was the whole point."
+    },
+    {
+      "t": "04:45",
+      "msg": "METHOD WARNING: the pane's tab reports visibilityState=hidden, which PAUSES CSS transitions and freezes them at start values. This produced two false bug readings. Critics measuring in this pane may be affected."
     }
   ]
 }

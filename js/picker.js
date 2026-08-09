@@ -17,11 +17,37 @@ import * as store from './store.js';
 
 const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/* Heat is logarithmic: day 0 is a spark, a week is a real flame, a year is a
-   bonfire. Linear would leave the first month indistinguishable from nothing. */
-const HEAT_CEIL = Math.log10(366);
-const heatOf = (days) =>
-  Math.min(1, Math.max(0, Math.log10(Math.max(0, days) + 1) / HEAT_CEIL));
+const DAY = 86400000;
+
+/* Standing, not magnitude.
+ *
+ * The old gauge scaled with day count, which made it a blurrier copy of the
+ * number printed right next to it — so three days after losing four hundred
+ * looked identical to three days from a standing start. This one measures the
+ * current run against THIS habit's own record: the track is the personal best,
+ * the fill is where you stand against it, the cap line is the record itself.
+ *
+ * Log-scaled so a rebuild shows movement in the first days instead of crawling
+ * along the floor. The digits carry magnitude and the gauge carries standing —
+ * they are allowed to disagree, and the disagreement is the entire point. */
+const FRAGILE_BELOW = 0.34;
+
+function standingOf(h) {
+  const cur = Math.max(0, Date.now() - h.startAt);
+  const best = Math.max(h.bestMs || 0, cur);   // the run can never exceed its own track
+  if (best <= 0) return { level: 0, record: false, fragile: false };
+  const level = Math.log10(cur / DAY + 1) / Math.log10(best / DAY + 1);
+  const clamped = Math.min(1, Math.max(0, level));
+  return {
+    /* Floored so a habit on day zero still shows an ember rather than an empty
+       tube — the gauge should read "barely lit", never "not tracked". */
+    level: Math.max(0.05, clamped),
+    /* With no prior best, the current run IS the record — truthful, and it
+       means the line only stops being lit once you have something to fall from. */
+    record: cur >= best,
+    fragile: (h.bestMs || 0) > 0 && clamped < FRAGILE_BELOW,
+  };
+}
 
 /* The habit's own colour, as "r,g,b", so the CSS can hold it at low alpha.
    Falls back to the ember mid-tone if a habit was saved with a junk tint. */
@@ -102,7 +128,7 @@ export function mountPicker(rootEl) {
     body.append(name, count);
 
     const heat = document.createElement('span');
-    heat.className = 'pk-heat';
+    heat.className = 'pk-gauge';
     heat.setAttribute('aria-hidden', 'true');
 
     btn.append(tile, body, heat);
@@ -169,8 +195,16 @@ export function mountPicker(rootEl) {
         c.days = d;
         c.num.textContent = String(d);
         c.unit.textContent = unitFor(d);
-        c.heat.style.setProperty('--heat', heatOf(d).toFixed(3));
-        c.btn.title = `${h.name} — ${d} ${unitFor(d)} clean`;
+        const st = standingOf(h);
+        c.heat.style.setProperty('--level', st.level.toFixed(3));
+        c.btn.classList.toggle('is-record', st.record);
+        c.btn.classList.toggle('is-fragile', st.fragile);
+        /* The gauge is aria-hidden, so standing has to reach assistive tech
+           through the title and label instead of the bar. */
+        const bestDays = Math.floor(Math.max(h.bestMs || 0, Date.now() - h.startAt) / DAY);
+        c.btn.title = st.record
+          ? `${h.name} — ${d} ${unitFor(d)} clean · your record`
+          : `${h.name} — ${d} ${unitFor(d)} clean · best ${bestDays} days`;
       }
       if (force || moved || on !== wasOn) {
         c.btn.classList.toggle('is-on', on);

@@ -65,6 +65,22 @@ main{padding-bottom:80px}
   .nav{padding:10px 12px}
   .nav-inner{padding:9px 10px 9px 15px}
   .nav-brand span{font-size:15.5px}
-  .nav-lock{padding:8px 13px; font-size:12.5px}
+  .nav-lock{font-size:12.5px}
   .foot .wrap{flex-direction:column; align-items:flex-start; gap:14px}
+}
+
+/* Touch targets. On a coarse pointer every interactive element in the chrome
+   has to clear 44px — a critic measured .nav-brand at 80x25, .nav-lock at
+   132x38 and .foot-reset at 109x36, all under it. Padding alone would move
+   the layout, so the height is bought with min-height + centring. */
+@media (pointer:coarse), (max-width:560px){
+  .nav-brand,
+  .nav-lock,
+  .foot-reset{
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+  }
+  .nav-lock{padding-block:0; padding-inline:16px}
+  .foot-reset{padding-block:0; padding-inline:16px}
 }

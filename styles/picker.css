@@ -1,15 +1,25 @@
 /* Ember — the habit rail.
-   Duolingo's geometry (scrolling row, icon + uppercase label, chevrons at the
-   ends), Opal's finish (near-black glass, hairline borders, generous air, one
-   warm accent). Every colour here comes from tokens.css; the ember is the only
-   warm thing, and a habit's own tint never rises above the icon badge. */
+   Duolingo's rhythm (uniform pitch, icon + uppercase label, chevrons at the
+   ends) in Opal's material (near-black, hairline chrome, one warm accent).
 
-/* registered so the edge fades and the flame level can animate instead of jump */
+   Two rules this file exists to enforce:
+
+   1. The gauge is not a second copy of the number. Its fill is the current
+      streak measured against THIS habit's own record, so three days after
+      losing four hundred reads as an almost-empty tube while thirty days that
+      are someone's personal best reads full. The digits carry magnitude; the
+      gauge carries standing. They must be able to disagree.
+   2. Selection never touches the gauge. Being the chip you happen to be looking
+      at cannot make a habit look healthier — every gauge rule below is keyed on
+      the habit's own state, never on .is-on. */
+
 @property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --heat   { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* Must inherit: the fill is a ::before, and with inherits:false the pseudo
+   element falls back to initial-value and every gauge renders empty. */
+@property --level  { syntax: '<number>'; inherits: true;  initial-value: 0; }
 
-.picker-mount{ padding: 26px 0 6px; }
+.picker-mount{ padding: 24px 0 4px; }
 .picker-mount[hidden]{ display: none; }
 
 .pk{
@@ -17,10 +27,9 @@
   max-width: var(--shell);
   margin: 0 auto;
 
-  /* --e-500 in channel form: the ember has to be usable at low alpha */
-  --pk-ember: 255,122,26;
-  /* the brand flame, cropped tight to its own path so it can be scaled freely */
-  --pk-flame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='9.4 3.8 13.2 18.5'%3E%3Cpath d='M16 4c1.6 4.8 6.4 6.2 6.4 11.7a6.4 6.4 0 1 1-12.8 0c0-2.6 1.3-4.1 2.4-5.4.3 1.2 1 2.1 1.9 2.6C13.2 10 14.2 6.6 16 4z' fill='%23000'/%3E%3C/svg%3E");
+  /* token colours in channel form, so they survive being used at low alpha */
+  --pk-ember: 255,122,26;   /* --e-500 */
+  --pk-warm:  255,207,154;  /* --e-200 */
 }
 
 /* ---------- the scroller ---------- */
@@ -61,66 +70,61 @@
 }
 
 /* ---------- a habit chip ---------- */
+/* One width for every chip: a rail you can scan has a pitch, not a sawtooth.
+   The gauges land on that pitch too, so the whole row of them reads as a chart. */
 
 .pk-chip{
   --tint: 255,157,77;
 
   position: relative;
   flex: none;
+  width: 164px;
+  min-height: 54px;
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-height: 60px;
-  padding: 10px 15px 10px 10px;
-  border-radius: var(--r-lg);
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: var(--r);
   scroll-snap-align: start;
   text-align: left;
   background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 0 rgba(255,255,255,.02) inset;
+  border: 1px solid transparent;    /* reserved, so selection can't shift layout */
   transition:
     background var(--d-fast) var(--ease),
     border-color var(--d-fast) var(--ease),
     box-shadow var(--d) var(--ease),
-    transform var(--d) var(--ease-back),
-    opacity var(--d-fast) var(--ease);
+    transform var(--d) var(--ease-back);
 }
-.pk-chip:hover{
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-  transform: translateY(-1px);
-}
+.pk-chip:hover{ background: var(--surface-2); transform: translateY(-1px); }
 .pk-chip:active{ transform: translateY(0) scale(.985); }
 /* tokens.css squares off :focus-visible corners — keep the chip's own shape */
-.pk-chip:focus-visible{ border-radius: var(--r-lg); }
+.pk-chip:focus-visible{ border-radius: var(--r); }
 
-/* the emoji badge: the one place a habit's own colour is allowed to show */
-.pk-tile{
+/* the habit's own colour: a soft wash under the glyph, no ring, no badge */
+.pk-icon{
   flex: none;
-  width: 38px; height: 38px;
+  width: 26px; height: 26px;
   display: grid; place-items: center;
-  border-radius: var(--r-pill);
   font-size: 19px; line-height: 1;
   font-family: 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji', var(--sans);
-  background: rgba(var(--tint), .14);
-  box-shadow: inset 0 0 0 1px rgba(var(--tint), .28);
-  transition: background var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease);
+  background: radial-gradient(circle at 50% 55%, rgba(var(--tint), .3), transparent 68%);
 }
 
 .pk-body{
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 
 .pk-name{
   font-size: 11px; font-weight: 600;
-  letter-spacing: var(--track-label);
+  letter-spacing: .06em;            /* Duolingo's rail tracking, not a label's */
   text-transform: uppercase;
   color: var(--ink-3);
   line-height: 1.1;
-  max-width: 136px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -130,39 +134,68 @@
 .pk-count{
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
   line-height: 1;
   color: var(--ink-2);
   transition: color var(--d-fast) var(--ease);
 }
-.pk-count b{ font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
-.pk-count i{ font-size: var(--t-xs); font-style: normal; font-weight: 500; color: var(--ink-3); }
+.pk-count b{ font-size: 16.5px; font-weight: 700; letter-spacing: -.02em; }
+.pk-count i{ font-size: 11.5px; font-style: normal; font-weight: 500; color: var(--ink-3); }
 
-/* ---------- the heat gauge ---------- */
-/* One flame per chip, filled from the base. The fill level, the height and the
-   glow all ride --heat, so a year-long streak is unmistakably hotter than a
-   day-old one without anyone having to read the number. */
+/* ---------- the standing gauge ---------- */
+/* Track = this habit's personal best. Fill = where the current streak stands
+   against it, on a log scale so a rebuild shows movement early. The cap line at
+   the top is the record itself: touching it is the whole game. */
 
-.pk-heat{
-  --heat: 0;
+.pk-gauge{
+  --level: 0;
+  position: relative;
   flex: none;
   align-self: center;
-  margin-left: 3px;
-  width:  calc(13px + var(--heat) * 4.6px);
-  height: calc(18.5px + var(--heat) * 6.5px);
-  -webkit-mask: var(--pk-flame) center / 100% 100% no-repeat;
-          mask: var(--pk-flame) center / 100% 100% no-repeat;
-  background: linear-gradient(to top,
-      var(--e-600) 0%,
-      var(--e-400) calc(9% + var(--heat) * 91%),
-      /* a short blend, so a half-lit flame reads as one flame and not two marks */
-      rgba(255,255,255,.17) calc(23% + var(--heat) * 91%),
-      rgba(255,255,255,.17) 100%);
-  opacity: .8;
-  filter: drop-shadow(0 0 calc(var(--heat) * 6px) rgba(var(--pk-ember), calc(var(--heat) * .55)));
-  transition: --heat var(--d-slow) var(--ease), opacity var(--d-fast) var(--ease),
-              width var(--d-slow) var(--ease), height var(--d-slow) var(--ease);
+  margin-left: auto;                /* every gauge lands on the same pitch */
+  width: 4px;
+  height: 30px;
+  border-radius: var(--r-pill);
+  /* darkening rather than lightening, so the track looks the same on the
+     ember-washed selected chip as it does on a plain one */
+  background: rgba(0,0,0,.5);
 }
+.pk-gauge::before{                  /* the fill */
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  /* Scaled, not sized. `height: calc(var(--level) * 100%)` looks obvious but a
+     <number> times a percentage does not resolve here, and every gauge silently
+     collapses to its floor. scaleY is immune to that, needs no knowledge of the
+     track height at any breakpoint, and animates on the compositor. */
+  height: 100%;
+  transform: scaleY(var(--level));
+  transform-origin: bottom;
+  border-radius: var(--r-pill);
+  background: linear-gradient(to top, var(--e-700), var(--e-500) 60%, var(--e-400));
+  box-shadow: 0 0 9px -1px rgba(var(--pk-ember), .5);
+  transition: transform var(--d-slow) var(--ease);
+}
+.pk-gauge::after{                   /* the record line */
+  content: '';
+  position: absolute;
+  left: -2px; right: -2px; top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(var(--pk-warm), .38);
+  transition: background var(--d) var(--ease), box-shadow var(--d) var(--ease);
+}
+
+/* at your record — the fill reaches the line and the line lights */
+.pk-chip.is-record .pk-gauge::after{
+  background: var(--e-200);
+  box-shadow: 0 0 8px rgba(var(--pk-ember), .8);
+}
+.pk-chip.is-record .pk-gauge{ box-shadow: 0 0 14px -4px rgba(var(--pk-ember), .45); }
+
+/* a long way below it — the empty run is the message, so make it legible */
+.pk-chip.is-fragile .pk-gauge{ background: rgba(0,0,0,.62); }
+.pk-chip.is-fragile .pk-gauge::after{ background: rgba(var(--pk-warm), .62); }
 
 /* ---------- the selected habit ---------- */
 
@@ -170,11 +203,8 @@
   background:
     linear-gradient(180deg, rgba(var(--pk-ember), .17), rgba(var(--pk-ember), .05)),
     var(--bg-raise);
-  border-color: rgba(255,157,77,.44);
-  box-shadow:
-    0 16px 34px -14px rgba(var(--pk-ember), .6),
-    0 0 0 1px rgba(var(--pk-ember), .06),
-    inset 0 1px 0 rgba(255,255,255,.09);
+  border-color: rgba(255,157,77,.46);
+  box-shadow: 0 16px 34px -14px rgba(var(--pk-ember), .6);
   transform: translateY(-3px);
 }
 .pk-chip.is-on:hover{ transform: translateY(-4px); }
@@ -182,17 +212,12 @@
 .pk-chip.is-on .pk-name{ color: var(--e-200); }
 .pk-chip.is-on .pk-count{ color: var(--e-50); }
 .pk-chip.is-on .pk-count i{ color: var(--e-200); opacity: .72; }
-.pk-chip.is-on .pk-tile{
-  background: rgba(var(--tint), .2);
-  box-shadow: inset 0 0 0 1px rgba(var(--tint), .4), 0 0 18px -6px rgba(var(--pk-ember), .5);
-}
-.pk-chip.is-on .pk-heat{ opacity: 1; }
 
 /* ---------- add habit ---------- */
 
 .pk-chip.pk-add{
   gap: 10px;
-  padding: 10px 20px 10px 12px;
+  justify-content: flex-start;
   background: transparent;
   border: 1px dashed var(--line-strong);
   color: var(--ink-3);
@@ -204,21 +229,19 @@
 }
 .pk-plus{
   flex: none;
-  width: 30px; height: 30px;
+  width: 26px; height: 26px;
   display: grid; place-items: center;
   border-radius: var(--r-pill);
   background: var(--surface-2);
-  font-size: 18px; font-weight: 400; line-height: 1;
-  color: inherit;
+  font-size: 17px; font-weight: 400; line-height: 1;
   transition: background var(--d-fast) var(--ease);
 }
 .pk-add:hover .pk-plus{ background: rgba(var(--pk-ember), .14); }
 .pk-addtext{ font-size: var(--t-sm); font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
 
 /* ---------- chevrons ---------- */
-/* Floating glass, not inline columns: at 375px an inline chevron column would
-   eat a fifth of the rail. They only exist while there is somewhere to scroll,
-   and on touch they never appear at all — the finger is the better control. */
+/* Floating glass rather than inline columns, present only while there is
+   somewhere to scroll — and never on touch, where the finger is the control. */
 
 .pk-arrow{
   position: absolute;
@@ -253,32 +276,49 @@
 }
 
 /* ---------- entrance ---------- */
+/* `translate`, not `transform`, so it composes with the selected chip's lift
+   and never has to be redeclared when selection moves. */
 
-/* The rise uses `translate`, not `transform`, so it composes with the selected
-   chip's lift instead of fighting it — and the animation never has to be
-   redeclared when selection moves, which would replay it. */
 @keyframes pk-in{
   from{ opacity: 0; translate: 0 10px; }
   to  { opacity: 1; translate: 0 0; }
 }
 .pk-rail.is-first .pk-chip{
   animation: pk-in .5s var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+  animation-delay: calc(var(--i, 0) * 40ms);
 }
 
-/* ---------- small screens ---------- */
+/* ---------- narrow screens: stop scrolling, start wrapping ---------- */
+/* A horizontal rail is the wrong control at 375px: fourteen habits is six
+   screens of dragging. Below 640 the same chips reflow into a wrapped grid, so
+   every habit is one tap away and nothing is hidden off-screen. */
 
-@media (max-width: 560px){
-  .picker-mount{ padding: 18px 0 4px; }
-  .pk-scroll{ padding: 10px 14px 18px; scroll-padding-inline: 14px; }
-  .pk-rail{ gap: 8px; }
-  .pk-chip{ min-height: 56px; padding: 9px 13px 9px 9px; gap: 9px; border-radius: var(--r); }
-  .pk-chip:focus-visible{ border-radius: var(--r); }
-  .pk-tile{ width: 34px; height: 34px; font-size: 17px; }
-  .pk-name{ max-width: 118px; font-size: 10.5px; letter-spacing: .12em; }
+@media (max-width: 640px){
+  .picker-mount{ padding: 16px 0 2px; }
+
+  .pk-scroll{
+    overflow: visible;
+    padding: 8px 14px 12px;
+    scroll-snap-type: none;
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
+  .pk-rail{
+    width: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 8px;
+  }
+  .pk-chip{
+    width: auto;
+    min-height: 52px;
+    padding: 8px 11px;
+    gap: 8px;
+  }
+  .pk-icon{ width: 24px; height: 24px; font-size: 18px; }
   .pk-count b{ font-size: 16px; }
-  .pk-chip.pk-add{ padding: 9px 16px 9px 10px; }
-  .pk-plus{ width: 28px; height: 28px; }
+  .pk-gauge{ height: 26px; }
+  .pk-arrow{ display: none; }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -286,5 +326,5 @@
   .pk-chip:hover,
   .pk-chip.is-on,
   .pk-chip.is-on:hover{ transform: none; }
-  .pk-chip.is-on{ box-shadow: 0 0 0 1px rgba(var(--pk-ember), .28), inset 0 1px 0 rgba(255,255,255,.09); }
+  .pk-chip.is-on{ box-shadow: 0 0 0 1px rgba(var(--pk-ember), .28); }
 }

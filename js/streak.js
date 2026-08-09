@@ -2,8 +2,13 @@
    Ember — the streak hero.
 
    One question, answered enormously: how many days have I not done this?
-   The number is the page. The flame, the ring, the clock and the stats exist
-   only to make that number feel expensive to lose.
+   The number IS the page. It is sized to fill its column the way a poster
+   headline does — width-fitted per digit count, capped only by the fold — and
+   everything else is atmosphere or support underneath it.
+
+   The fire sits BEHIND the number (glow + flame), never above it as a separate
+   object, so the ornament can never out-scale the subject. Milestone progress
+   is a shallow arc beneath, which costs almost no vertical space.
 
    Rendering strategy: the DOM is built once per structural change (habit
    swapped, or the hero goes empty). After that, every tick only writes text
@@ -14,6 +19,13 @@
 import * as store from './store.js';
 
 const DAY = 86400000;
+
+/* Inter 900 tabular figures, measured in-browser at letter-spacing -.045em.
+   This is what lets the hero width-fit itself instead of guessing. */
+const DIGIT_EM = 0.6;
+
+/* The arc must never read as empty right after you clear a milestone. */
+const ARC_FLOOR = 0.06;
 
 /* ---------- utilities ---------- */
 
@@ -53,8 +65,16 @@ const ordinal = (n) => {
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
 
-const dateLabel = (ts) =>
-  new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+/** Show the year as soon as the streak crosses a calendar year, otherwise a
+ *  two-year-old streak reads "since Apr 26" and looks like it started this
+ *  spring — which quietly throws away the thing that makes it expensive. */
+function dateLabel(ts) {
+  const d = new Date(ts);
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString(undefined, sameYear
+    ? { month: 'short', day: 'numeric' }
+    : { month: 'short', day: 'numeric', year: 'numeric' });
+}
 
 /* ==========================================================================
    Rolling odometer — Opal's signature move.
@@ -88,7 +108,7 @@ function makeOdometer(host) {
 
   function set(value) {
     const next = String(value);
-    if (next === cur) return;
+    if (next === cur) return next.length;
 
     const first = cur === null;
     /* align on the least significant digit so 9 → 10 and 41 → 0 both read right */
@@ -125,6 +145,7 @@ function makeOdometer(host) {
       s.style.transitionDelay = (first ? 0 : (n - 1 - i) * 45) + 'ms';
       s.style.transform = strip3d(next[i]);
     }
+    return n;
   }
 
   return { set };
@@ -133,20 +154,6 @@ function makeOdometer(host) {
 /* ==========================================================================
    Markup
    ========================================================================== */
-
-function ringSVG() {
-  return `
-  <svg class="st-ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="em-ring-g" x1="0" y1="200" x2="0" y2="0" gradientUnits="userSpaceOnUse">
-        <stop class="em-rg0" offset="0"/><stop class="em-rg1" offset=".55"/><stop class="em-rg2" offset="1"/>
-      </linearGradient>
-    </defs>
-    <circle class="st-ring-track" cx="100" cy="100" r="88" pathLength="100"/>
-    <circle class="st-ring-arc" cx="100" cy="100" r="88" pathLength="100"/>
-    <g class="st-ring-head"><circle cx="188" cy="100" r="3.2"/></g>
-  </svg>`;
-}
 
 /* One path, drawn three times at three scales about its own base — that is
    what gives a flame its nested, hotter-in-the-middle look. */
@@ -179,12 +186,34 @@ function flameSVG() {
   </svg>`;
 }
 
-function dialHTML(extraClass) {
+/* A shallow gauge sweep. A full ring would need vertical room the fold does
+   not have, and at this type size it would compete with the number. */
+const ARC_D = 'M 16 38 Q 168 4 320 38';
+
+function arcSVG() {
   return `
-  <div class="st-dial${extraClass ? ' ' + extraClass : ''}" data-tier="0">
+  <svg class="st-arc" viewBox="0 0 336 48" aria-hidden="true" focusable="false"
+       preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <linearGradient id="em-arc-g" x1="16" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+        <stop class="em-rg0" offset="0"/><stop class="em-rg1" offset=".55"/><stop class="em-rg2" offset="1"/>
+      </linearGradient>
+    </defs>
+    <path class="st-arc-track" d="${ARC_D}" pathLength="100"/>
+    <path class="st-arc-fill" data-r="arcpath" d="${ARC_D}" pathLength="100"/>
+    <g class="st-arc-head" data-r="archead"><circle cx="0" cy="0" r="4.2"/></g>
+  </svg>`;
+}
+
+function stageHTML() {
+  return `
+  <div class="st-stage">
     <div class="st-aura" aria-hidden="true"></div>
-    ${ringSVG()}
-    <div class="st-flame">${flameSVG()}</div>
+    <div class="st-flame" aria-hidden="true">${flameSVG()}</div>
+    <div class="st-count">
+      <span class="sr-only" data-r="a11y" aria-live="polite" aria-atomic="true"></span>
+      <div class="od" data-r="od" aria-hidden="true"></div>
+    </div>
   </div>`;
 }
 
@@ -197,24 +226,22 @@ function heroHTML(h) {
         ${h.icon ? `<span class="st-eyebrow-icon" aria-hidden="true">${esc(h.icon)}</span>` : ''}
         <span>${esc(h.name)}</span>
         <span class="st-eyebrow-sep" aria-hidden="true">&middot;</span>
-        <span class="st-eyebrow-since">since ${esc(dateLabel(h.startAt))}</span>
+        <span class="st-eyebrow-since" data-r="since"></span>
       </p>
 
-      ${dialHTML()}
+      ${stageHTML()}
 
-      <div class="st-count">
-        <span class="sr-only" data-r="a11y" aria-live="polite" aria-atomic="true"></span>
-        <div class="od" data-r="od" aria-hidden="true"></div>
+      <div class="st-meta">
+        <p class="st-unit" data-r="unit" aria-hidden="true"></p>
+        <p class="st-clock glass" data-r="clock" aria-hidden="true">
+          <span class="st-clock-plus">+</span><span data-r="hh">00</span><span
+          class="st-clock-c">:</span><span data-r="mm">00</span><span
+          class="st-clock-c">:</span><span data-r="ss">00</span>
+        </p>
       </div>
-      <p class="st-unit" data-r="unit" aria-hidden="true"></p>
-
-      <p class="st-clock glass" data-r="clock" aria-hidden="true">
-        <span class="st-clock-plus">+</span><span data-r="hh">00</span><span
-        class="st-clock-c">:</span><span data-r="mm">00</span><span
-        class="st-clock-c">:</span><span data-r="ss">00</span>
-      </p>
 
       <div class="st-goal">
+        ${arcSVG()}
         <p class="st-goal-line" data-r="goal"></p>
         <p class="st-goal-cost" data-r="cost"></p>
       </div>
@@ -246,7 +273,10 @@ function emptyHTML() {
   return `
   <div class="wrap">
     <div class="st st-empty" data-r="st">
-      ${dialHTML('is-dormant')}
+      <div class="st-stage is-dormant">
+        <div class="st-aura" aria-hidden="true"></div>
+        <div class="st-flame" aria-hidden="true">${flameSVG()}</div>
+      </div>
       <h2 class="st-empty-h display">Nothing burning yet.</h2>
       <p class="st-empty-p">
         Name one thing you want to stop doing. The count starts the second you
@@ -269,10 +299,13 @@ export function mountStreak(rootEl) {
   let refs = null;        /* cached nodes, rebuilt only on structural change */
   let od = null;
   let sig = '';           /* structural signature */
+  let arcLen = 0;
   let lastDays = -1;
+  let lastDigits = 0;
   let lastGoal = '';
   let lastCost = '';
   let lastLock = '';
+  let lastP = -1;
 
   /* delegated once, so it survives every rebuild */
   rootEl.addEventListener('click', onClick);
@@ -313,26 +346,30 @@ export function mountStreak(rootEl) {
   }
 
   function build(h) {
-    lastDays = -1; lastGoal = ''; lastCost = ''; lastLock = '';
+    lastDays = -1; lastDigits = 0; lastGoal = ''; lastCost = ''; lastLock = ''; lastP = -1;
     rootEl.innerHTML = h ? heroHTML(h) : emptyHTML();
 
     const q = (sel) => rootEl.querySelector(sel);
     refs = {
       st: q('[data-r="st"]'),
-      dial: q('.st-dial'),
+      stage: q('.st-stage'),
       od: q('[data-r="od"]'),
       a11y: q('[data-r="a11y"]'),
+      since: q('[data-r="since"]'),
       unit: q('[data-r="unit"]'),
       hh: q('[data-r="hh"]'), mm: q('[data-r="mm"]'), ss: q('[data-r="ss"]'),
+      arcPath: q('[data-r="arcpath"]'), arcHead: q('[data-r="archead"]'),
       goal: q('[data-r="goal"]'), cost: q('[data-r="cost"]'),
       lockbtn: q('[data-r="lockbtn"]'), locklabel: q('[data-r="locklabel"]'),
       best: q('[data-r="best"]'), life: q('[data-r="life"]'), try: q('[data-r="try"]'),
     };
     od = refs.od ? makeOdometer(refs.od) : null;
+    if (h && refs.since) refs.since.textContent = 'since ' + dateLabel(h.startAt);
 
-    /* Force a first style pass so the opening transitions — ring filling,
+    /* Force a first style pass so the opening transitions — arc filling,
        flame growing, wheels spinning up — actually animate from zero. */
     void rootEl.offsetWidth;
+    try { arcLen = refs.arcPath ? refs.arcPath.getTotalLength() : 0; } catch { arcLen = 0; }
   }
 
   /* ---------- store-driven, cheap ---------- */
@@ -347,6 +384,7 @@ export function mountStreak(rootEl) {
       (live ? '<span class="st-live">now</span>' : '');
     refs.life.textContent = statDur(store.lifetimeMs(h));
     refs.try.textContent = ordinal(store.attempts(h));
+    if (refs.since) refs.since.textContent = 'since ' + dateLabel(h.startAt);
   }
 
   /* ---------- once a second ---------- */
@@ -365,14 +403,21 @@ export function mountStreak(rootEl) {
 
     /* the arc creeps continuously rather than jumping once a day */
     const span = m.next === null ? 0 : m.next - m.prev;
-    const p = span > 0 ? clamp01((b.ms / DAY - m.prev) / span) : 1;
-    refs.dial.style.setProperty('--p', p.toFixed(5));
-    refs.dial.style.setProperty('--deg', (p * 360).toFixed(2) + 'deg');
+    const raw = span > 0 ? clamp01((b.ms / DAY - m.prev) / span) : 1;
+    /* Floored, because clearing a milestone must never look like losing one:
+       at exactly day 365 the raw progress to 500 is zero, and an empty arc
+       would read as "you have nothing" on your best day. */
+    const p = Math.max(raw, ARC_FLOOR);
+    if (Math.abs(p - lastP) > 0.0004) {
+      lastP = p;
+      refs.st.style.setProperty('--p', p.toFixed(5));
+      placeArcHead(p);
+    }
 
     if (b.days !== lastDays) { lastDays = b.days; onDayChange(h, b, m); }
 
     /* text that changes slowly — assigned only when it actually differs */
-    const goal = goalHTML(m, b);
+    const goal = goalHTML(m, b, raw);
     if (goal !== lastGoal) { lastGoal = goal; refs.goal.innerHTML = goal; }
 
     const cost = costHTML(b);
@@ -381,10 +426,27 @@ export function mountStreak(rootEl) {
     paintLock();
   }
 
+  /** Ride the ember dot along the real curve rather than faking an angle. */
+  function placeArcHead(p) {
+    if (!refs.arcHead || !arcLen) return;
+    try {
+      const pt = refs.arcPath.getPointAtLength(arcLen * p);
+      refs.arcHead.style.transform =
+        `translate(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px)`;
+    } catch { /* path not measurable yet */ }
+  }
+
   /* ---------- once a day: the moment worth animating ---------- */
 
   function onDayChange(h, b, m) {
-    if (od) od.set(b.days);
+    const digits = od ? od.set(b.days) : String(b.days).length;
+
+    /* the number width-fits itself, so the hero fills its column at any
+       digit count instead of shrinking to a widget at 2 digits */
+    if (digits !== lastDigits) {
+      lastDigits = digits;
+      refs.st.style.setProperty('--digits', String(digits));
+    }
 
     refs.unit.textContent =
       `${b.days === 1 ? 'day' : 'days'} without ${h.name}`;
@@ -394,14 +456,16 @@ export function mountStreak(rootEl) {
 
     const g = growth(b.days);
     refs.st.style.setProperty('--grow', g.toFixed(4));
-    refs.dial.dataset.tier = b.days >= 30 ? '3' : b.days >= 7 ? '2' : b.days >= 2 ? '1' : '0';
+    refs.stage.dataset.tier = b.days >= 30 ? '3' : b.days >= 7 ? '2' : b.days >= 2 ? '1' : '0';
 
     paintSlow(h);
   }
 
-  /* ---------- copy ---------- */
+  /* ---------- copy ----------
+     Duolingo hands you ownership on day three, not day three hundred, so the
+     streak is yours to lose from the very first line. */
 
-  function goalHTML(m, b) {
+  function goalHTML(m, b, raw) {
     if (m.next === null) return 'Every milestone cleared. <b>Keep going.</b>';
 
     /* "1 day to your 1-day mark" is nonsense — the first day gets its own line */
@@ -411,13 +475,20 @@ export function mountStreak(rootEl) {
       const mm = Math.floor((left % 3600000) / 60000);
       return `Your <b>first full day</b> lands in ${hh ? hh + 'h ' : ''}${mm}m.`;
     }
+
+    /* just cleared one — say so, instead of quietly resetting to "0 progress" */
+    if (m.prev > 0 && raw < 0.02) {
+      return `<b>${m.prev} days</b> cleared. <b>${m.daysLeft} more</b> ` +
+             `to your <b>${m.next}-day</b> mark.`;
+    }
+
     return `<b>${m.daysLeft} ${m.daysLeft === 1 ? 'day' : 'days'}</b> ` +
            `to your <b>${m.next}-day</b> mark.`;
   }
 
   function costHTML(b) {
     if (b.ms < 60000) return 'Nothing on the line yet — the clock just started.';
-    return `Relapse right now and <b>${shortDur(b.ms)}</b> goes back to zero.`;
+    return `Protect your <b>${shortDur(b.ms)}</b> — a relapse right now takes all of it.`;
   }
 
   /* ---------- the lock button mirrors the lock ---------- */
