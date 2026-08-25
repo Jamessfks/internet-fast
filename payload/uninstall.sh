@@ -23,6 +23,19 @@ fi
 launchctl bootout "system/$LABEL" 2>/dev/null || true
 /sbin/pfctl -f /etc/pf.conf 2>/dev/null || true
 /sbin/pfctl -d 2>/dev/null || true
+
+# Allowlist mode points the machine's resolver at 127.0.0.1 for the duration of
+# a ban. The daemon puts it back when the ban ends, but if it was killed at a
+# bad moment nobody else will — so hand any service still aimed at us back to
+# DHCP. Services with real resolvers of their own are left alone.
+/usr/sbin/networksetup -listallnetworkservices 2>/dev/null | tail -n +2 | \
+while IFS= read -r svc; do
+    case "$svc" in \**) continue ;; esac
+    if /usr/sbin/networksetup -getdnsservers "$svc" 2>/dev/null | grep -qx "127.0.0.1"; then
+        /usr/sbin/networksetup -setdnsservers "$svc" Empty 2>/dev/null || true
+        echo "Restored DNS on $svc."
+    fi
+done
 rm -f "$PLIST"
 rm -rf "$BASE"
 

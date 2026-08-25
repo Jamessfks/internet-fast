@@ -1,0 +1,170 @@
+{
+ "schema": 1,
+ "tool": "tools/leaktest.sh",
+ "mode": "dry-run",
+ "verdict": "HOLDS_WITH_GAPS",
+ "startedAt": "2026-08-25T09:59:39-0400",
+ "finishedAt": "2026-08-25T09:59:40-0400",
+ "windowSeconds": 90,
+ "host": "Jamess-MacBook-Pro.local",
+ "os": "macOS 15.6.1",
+ "allowedDomains": [
+  "github.com",
+  "duckduckgo.com",
+  "archive.org"
+ ],
+ "blockedDomains": [
+  "google.com",
+  "www.google.com",
+  "youtube.com",
+  "facebook.com",
+  "instagram.com",
+  "x.com",
+  "reddit.com",
+  "tiktok.com",
+  "netflix.com",
+  "amazon.com",
+  "wikipedia.org",
+  "stackoverflow.com",
+  "linkedin.com",
+  "apple.com",
+  "microsoft.com",
+  "cloudflare.com",
+  "openai.com",
+  "chatgpt.com",
+  "discord.com",
+  "twitch.tv",
+  "spotify.com",
+  "telegram.org",
+  "pinterest.com",
+  "yahoo.com",
+  "bing.com",
+  "baidu.com",
+  "ebay.com",
+  "cnn.com",
+  "nytimes.com",
+  "medium.com",
+  "dropbox.com",
+  "zoom.us"
+ ],
+ "environment": {
+  "publicResolver": "9.9.9.9",
+  "publicResolverUsable": true,
+  "quicProbeUsable": true,
+  "ipv6Usable": false,
+  "upstreamResolvers": [
+   "1.1.1.1"
+  ],
+  "streamUrl": "",
+  "enforcementOwner": "leaktest.sh (test mode; the daemon is NOT locked)"
+ },
+ "snapshot": {
+  "pfWasEnabled": false,
+  "wifiDevice": "en0",
+  "wifiWasPowered": "On",
+  "dns": [
+   {
+    "service": "Nano 33 BLE",
+    "servers": "Empty"
+   },
+   {
+    "service": "Thunderbolt Bridge",
+    "servers": "Empty"
+   },
+   {
+    "service": "Wi-Fi",
+    "servers": "1.1.1.1"
+   },
+   {
+    "service": "iPhone USB",
+    "servers": "Empty"
+   },
+   {
+    "service": "iPhone USB 2",
+    "servers": "Empty"
+   },
+   {
+    "service": "Tailscale",
+    "servers": "Empty"
+   },
+   {
+    "service": "VPN",
+    "servers": "Empty"
+   }
+  ],
+  "restoreScript": "/var/folders/xz/dbqb8jk55p3ftffq3znjr20c0000gn/T//leaktest-dry.RxOiMo/restore.sh"
+ },
+ "summary": {
+  "total": 2,
+  "pass": 0,
+  "fail": 0,
+  "inconclusive": 1,
+  "skipped": 1,
+  "unusable": 0,
+  "criticalFailures": 0,
+  "softFailures": 0,
+  "byPath": {
+   "stream": {
+    "BLOCK": {
+     "PASS": 0,
+     "FAIL": 0,
+     "SKIP": 0,
+     "INCONCLUSIVE": 1,
+     "UNUSABLE": 0
+    },
+    "ALLOW": {
+     "PASS": 0,
+     "FAIL": 0,
+     "SKIP": 0,
+     "INCONCLUSIVE": 0,
+     "UNUSABLE": 0
+    }
+   }
+  }
+ },
+ "undecidablePairs": [
+  [
+   "stream",
+   ""
+  ]
+ ],
+ "failures": [],
+ "probes": [
+  {
+   "phase": "banned",
+   "class": "stream",
+   "target": "",
+   "path": "stream",
+   "expected": "BLOCK",
+   "observed": "INCONCLUSIVE",
+   "status": "INCONCLUSIVE",
+   "ms": 0,
+   "detail": "no long-lived download could be started at baseline",
+   "critical": true
+  },
+  {
+   "phase": "banned",
+   "class": "note",
+   "target": "kill_daemon",
+   "path": "caveat",
+   "expected": "CHECK",
+   "observed": "NOTE",
+   "status": "PASS",
+   "ms": 0,
+   "detail": "test mode: leaktest.sh owns enforcement, not the daemon - see leaktest-manual.md step 4",
+   "critical": false
+  },
+  {
+   "phase": "banned",
+   "class": "resilience",
+   "target": "wifi_cycle",
+   "path": "resilience",
+   "expected": "CHECK",
+   "observed": "SKIP",
+   "status": "SKIP",
+   "ms": 0,
+   "detail": "not requested / window too short / no Wi-Fi device",
+   "critical": false
+  }
+ ]
+}

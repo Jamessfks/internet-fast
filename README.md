@@ -12,6 +12,18 @@ A minimalist macOS app that **bans the entire computer's internet** for a set
 time (default 24 hours) to help break screen-time habits. The interface is a
 tiny localhost website that shows the time remaining.
 
+There are two ways to start one:
+
+- **Cut everything.** Every interface but loopback goes dark. The original fast.
+- **Keep a few open.** Name up to **three** domains that stay reachable and
+  everything else on the machine goes dark for 24 hours. For the moment you can
+  feel coming — when you know the next hour is a bad one and you want the
+  decision made now, while you are still the one making it — but you still need
+  your email, or your work, or one thing that isn't negotiable.
+
+Both are guarded by the same hidden number. There is no early exit that isn't
+guessing it.
+
 The only way to unlock early is to guess a **secret random number (0–99)** that
 is generated when you start and never shown to you. Wrong guesses trigger an
 escalating cooldown. Otherwise, just wait out the clock — the internet comes
@@ -50,6 +62,51 @@ Because the secret number lives in a root-owned file and enforcement runs as
 root, you can't undo it by quitting the app, editing a file, or rebooting.
 It's friction by design.
 
+What the daemon is made of, all stdlib Python and all root-owned:
+
+| File | Job |
+|---|---|
+| `payload/server.py` | State, timer, the hidden number, the API, and re-asserting reality once a second. |
+| `payload/allowlist.py` | Generates the `pf` ruleset for both modes and drives `pfctl`. `build_ruleset()` is a pure function, so the rules are unit-tested without root. |
+| `payload/dnsguard.py` | The allow-only resolver. Answers for permitted names, `NXDOMAIN` for the rest, and admits addresses to the firewall before answering. |
+| `payload/ui.html` | The whole interface, self-contained — it has to render with the internet off. |
+
+Tests live in `tools/` and run with no root and no network:
+
+```sh
+/usr/bin/python3 tools/test_allowlist.py
+/usr/bin/python3 tools/test_dnsguard.py
+/usr/bin/python3 tools/test_server.py
+```
+
+`tools/syntax-check.sh` is the one root step worth running after a change: it
+runs `pfctl -n -f` on both generated rulesets without loading either.
+
+### How "keep a few open" works
+
+Allowlisting by IP address does not survive contact with the modern web: a CDN
+rotates its addresses and the site you allowed goes dark mid-ban with no way to
+repair it. So this works the other way round — it **owns DNS for the duration**:
+
+1. `pf` default-denies everything: every protocol, both address families, both
+   directions. Raw addresses, QUIC, ICMP, IPsec and GRE are all dead by
+   construction, not by enumeration.
+2. Before the firewall goes up, the daemon captures whatever resolvers the
+   machine is already using, then points the system resolver at `127.0.0.1`.
+3. A small resolver in the daemon answers **only** for your allowed domains and
+   their subdomains, and returns `NXDOMAIN` instantly for everything else — so a
+   blocked site fails in the time it takes to press Enter, rather than hanging.
+4. Every address it is about to answer with is added to the firewall's allow
+   table **before the answer is sent**. A CDN can move mid-ban and the allowed
+   site simply keeps working.
+5. Port 53 is permitted only to those captured resolvers. Pointing the machine
+   at `1.1.1.1`, or a browser trying DNS-over-HTTPS, fails **closed** — blocked,
+   not quietly routed around.
+
+If any of that cannot be brought up, the ban falls back to cutting everything.
+You asked to be blocked; a failure makes you more blocked, never less, and the
+interface says so rather than showing a total blackout as though you chose it.
+
 ## Build
 
 ```sh
@@ -62,7 +119,9 @@ This produces `Internet Fast.app`.
 
 1. Double-click **Internet Fast.app** (or `open "Internet Fast.app"`).
 2. First launch asks for your admin password once, to install the daemon.
-3. Pick a duration and hit **Start the fast**. All internet goes dark.
+3. Pick a duration, then either **Cut everything**, or **Keep a few open** and
+   name up to three domains. The screen lists exactly what survives and what
+   dies before you commit.
 4. The page shows the countdown. To unlock early, guess the hidden 0–99 number.
 5. When the timer hits zero, internet returns on its own.
 
@@ -78,8 +137,56 @@ sudo sh "Internet Fast.app/Contents/Resources/uninstall.sh"
 
 ## Notes & limitations
 
+### Allowlist mode is a DNS boundary, not a network boundary
+
+Allowlist mode works by owning DNS. Names you did not allow return `NXDOMAIN`,
+and the firewall only admits addresses that were answered for names you did.
+
+So the enforced boundary is the **name**. It holds for everything that resolves
+names the normal way — every browser tab, every app. It does not hold against a
+client that skips the resolver and dials an address directly:
+
+```
+curl --resolve other.example:443:<an-allowed-address> https://other.example
+chrome --host-resolver-rules="MAP * <an-allowed-address>"
+```
+
+Because large sites share CDN edges, an address admitted for a site you allowed
+may also answer for other sites behind the same edge. Both commands are
+preinstalled and need no privileges.
+
+We are not going to pretend otherwise. Closing this would mean inspecting the
+TLS SNI of every connection through a local proxy — which Encrypted Client Hello
+is making unreliable anyway, and which does not stop a client that simply lies.
+Internet Fast is a commitment device, not a containment system: it is built to
+beat the reflex to open a tab, not a person with a terminal and a reason. Anyone
+willing to type either of those commands can also just run `sudo pfctl -d`.
+
+Practical note: allowlisting a site behind a large shared CDN admits a wider set
+of addresses than allowlisting a small self-hosted one. Allowing a Google
+property for work is the widest case of all, since Google's front end also
+fronts YouTube.
+
+### The clock is wall-clock
+
+The ban ends at a wall-clock time. Network time is refused for the duration
+(NTP is blocked, deliberately — a machine that accepts time from the network is
+a machine whose 24-hour ban can be argued down), but anyone with admin rights
+can still set the clock forward and end a ban early.
+
+There is no good fix. macOS gives no way to distinguish "the machine slept for
+six hours" from "the clock moved six hours", so every defence we could design
+risked holding you *past* the duration you actually agreed to. Trapping someone
+longer than they consented to is worse than the hole, so the hole stays.
+
+### Other
+
 - Blocking everything also cuts iCloud, Mail, VPNs, etc. for the duration —
-  that's intended.
+  that's intended. In allowlist mode the same is true of everything except the
+  domains you named.
+- While an allowlist ban is active the system resolver is set to `127.0.0.1`.
+  It is restored when the ban ends; `uninstall.sh` also hands it back if the
+  daemon was killed at a bad moment.
 - This is a *self-control* tool, not adversarial security. A determined user
   with admin rights and a Terminal can still tear it out
   (`sudo launchctl bootout system/com.internetfast.enforcer`). The goal is to

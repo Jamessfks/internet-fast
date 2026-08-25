@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet Fast</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    background: radial-gradient(1200px 800px at 50% -10%, #14203a 0%, #0a0d16 55%, #06080f 100%);
+    color: #e8ecf5; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 28px;
+  }
+  .card {
+    width: 100%; max-width: 440px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px; padding: 40px 34px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+    backdrop-filter: blur(12px);
+    text-align: center;
+  }
+  .brand { font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
+           color: #7c8ab0; font-weight: 600; }
+  .title { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -.01em; }
+  .sub { color: #8b98b8; font-size: 13.5px; line-height: 1.55; margin-top: 10px; }
+  .timer {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    font-size: 62px; font-weight: 700; letter-spacing: -.02em;
+    margin: 26px 0 4px; font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  }
+  .timer.locked { color: #ff6b6b; }
+  .timer.idle  { color: #5be0a0; }
+  .timerlabel { color: #7c8ab0; font-size: 12px; letter-spacing: .18em;
+                text-transform: uppercase; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%;
+         margin-right:7px; vertical-align: middle; }
+  .dot.on  { background:#ff6b6b; box-shadow:0 0 12px #ff6b6b; }
+  .dot.off { background:#5be0a0; box-shadow:0 0 12px #5be0a0; }
+  .pill { font-size:12.5px; color:#9fb0d4; margin-top:2px; }
+  .row { margin-top: 22px; }
+  select, input[type=number], input[type=text] {
+    width: 100%; padding: 13px 14px; font-size: 16px;
+    background: rgba(255,255,255,0.05); color: #e8ecf5;
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 13px; outline: none;
+    -webkit-appearance: none; appearance: none; text-align: center;
+  }
+  input[type=number]::-webkit-inner-spin-button { opacity: .5; }
+  select:focus, input:focus { border-color:#5b8cff; box-shadow:0 0 0 3px rgba(91,140,255,.18); }
+  button {
+    width: 100%; margin-top: 12px; padding: 14px; font-size: 16px; font-weight: 650;
+    border: none; border-radius: 13px; cursor: pointer; color: #fff;
+    transition: transform .05s ease, opacity .15s ease;
+  }
+  button:active { transform: scale(.985); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .primary { background: linear-gradient(180deg,#5b8cff,#3f6fe0); }
+  .danger  { background: linear-gradient(180deg,#ff6b6b,#e04f4f); }
+  .hint { color:#7c8ab0; font-size:12.5px; margin-top:16px; line-height:1.5; }
+  .counters { display:flex; gap:10px; margin-top:18px; }
+  .stat { flex:1; min-width:0; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+          border-radius:12px; padding:12px 6px; }
+  .stat b { display:block; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat span { display:block; font-size:11px; color:#7c8ab0; margin-top:3px; letter-spacing:.03em; }
+  .banner { margin-top:16px;
+            background:rgba(255,107,107,0.12); border:1px solid rgba(255,107,107,0.45);
+            color:#ffb3b3; border-radius:13px; padding:12px 14px; font-size:13px;
+            font-weight:650; margin-bottom:14px; line-height:1.45; }
+  .msg { min-height: 18px; font-size: 13.5px; margin-top: 14px; font-weight: 600; }
+
+  /* the amber "we cannot verify this" dot, distinct from the red locked dot */
+  .dot.warn { background:#f0b45e; box-shadow:0 0 12px #f0b45e; }
+
+  /* C3: lost contact with the daemon. Everything on screen is now a memory,
+     so it stops looking like live fact. */
+  body.stale .timer { color:#8892ab !important; }
+  body.stale .chips, body.stale .keepbox .timerlabel { opacity:.45; }
+  body.stale .counters, body.stale #thresholdLine { opacity:.45; }
+  body.stale .chip { border-style:dashed; }
+
+  /* C4: the section that qualifies "Stays up" */
+  .ledger .partial li::before { content:"~"; color:#f0b45e; }
+  .ledger section.partial { background:rgba(240,180,94,0.05); }
+
+  .endsat { margin-top:12px; font-size:12.5px; color:#9aa6c2; }
+  .tryshort { margin-top:10px; font-size:12px; color:#7c8ab0; }
+
+  /* m3: the three buttons that matter had no perceptible focus ring — on the
+     red gradient Chrome's default is invisible, so a keyboard user cannot
+     tell whether Enter fires a 24-hour blackout. */
+  button:focus-visible, .seg button:focus-visible {
+    outline:none;
+    box-shadow:0 0 0 3px rgba(120,170,255,0.55), 0 0 0 1px rgba(255,255,255,0.5);
+  }
+  .msg.err { color:#ff8080; }
+  .msg.ok  { color:#5be0a0; }
+  .muted { color:#7c8ab0; }
+
+  /* ---- mode switch ---------------------------------------------------- */
+  .seg { display:flex; gap:4px; margin-top:22px; padding:4px;
+         background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+         border-radius:14px; }
+  .seg button { flex:1; min-width:0; width:auto; margin:0; padding:9px 6px;
+                font-size:13px; font-weight:650; border-radius:10px;
+                background:transparent; color:#8b98b8; letter-spacing:.01em;
+                transition: background .15s ease, color .15s ease; }
+  .seg button:hover { color:#c3cee6; }
+  .seg button[aria-selected="true"] { background:rgba(255,255,255,0.09); color:#e8ecf5;
+                                      box-shadow:0 1px 0 rgba(255,255,255,0.06) inset; }
+
+  /* ---- allowlist inputs ------------------------------------------------ */
+  .fieldlabel { margin-top:20px; color:#7c8ab0; font-size:12px; letter-spacing:.18em;
+                text-transform:uppercase; font-weight:600; }
+  .dfield { position:relative; margin-top:9px; }
+  .dfield input { padding-right:38px; padding-left:14px; text-align:left; }
+  .dfield.ok input    { border-color:rgba(91,224,160,0.45); }
+  .dfield.bad input   { border-color:rgba(255,107,107,0.45); }
+  .dmark { position:absolute; right:14px; top:50%; transform:translateY(-50%);
+           font-size:14px; font-weight:700; line-height:1; pointer-events:none; }
+  .dfield.dup input   { border-color:rgba(255,255,255,0.14); }
+  .dfield.dup .dmark  { color:#7c8ab0; }
+  .dnote.dup { color:#7c8ab0; }
+  .dfield.ok  .dmark { color:#5be0a0; }
+  .dfield.bad .dmark { color:#ff6b6b; }
+  .dnote { min-height:16px; font-size:11.5px; line-height:16px; color:#7c8ab0;
+           margin-top:4px; overflow-wrap:anywhere; }
+  .dnote.bad { color:#ff8080; }
+  .dnote.ok  { color:#79c9a2; }
+
+  /* ---- the ledger: what survives, what dies --------------------------- */
+  .ledger { margin-top:18px; text-align:left; border-radius:14px;
+            background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+            overflow:hidden; }
+  .ledger section { padding:14px 16px; }
+  .ledger section + section { border-top:1px solid rgba(255,255,255,0.07); }
+  .ledger h4 { font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+               font-weight:600; color:#7c8ab0; }
+  .ledger ul { list-style:none; margin-top:9px; }
+  .ledger li { position:relative; padding-left:19px; font-size:13px; line-height:1.5;
+               color:#c8d2e8; overflow-wrap:anywhere; }
+  .ledger li + li { margin-top:6px; }
+  .ledger li::before { position:absolute; left:0; top:0; font-size:12px; font-weight:700; }
+  .ledger .keep li::before { content:"\2713"; color:#5be0a0; }
+  .ledger .dark li::before { content:"\2715"; color:#ff6b6b; }
+  .ledger li em { font-style:normal; color:#7c8ab0; font-size:12px; }
+  .ledger li.none { color:#8b98b8; }
+  .ledger li.none::before { content:"\2013"; color:#7c8ab0; }
+
+  /* ---- locked: surviving domains + live resolver signal ---------------- */
+  .keepbox { margin-top:18px; border-radius:14px; padding:14px 15px;
+             background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+  .chip { max-width:100%; overflow-wrap:anywhere; font-size:12.5px; font-weight:650;
+          padding:6px 11px; border-radius:999px; color:#9ff0c6;
+          background:rgba(91,224,160,0.10); border:1px solid rgba(91,224,160,0.35); }
+  .chip.none { color:#9fb0d4; background:rgba(255,255,255,0.05);
+               border-color:rgba(255,255,255,0.12); }
+  .live { margin-top:12px; font-size:12px; line-height:1.5; color:#7c8ab0; }
+  .live b { color:#9ff0c6; font-variant-numeric:tabular-nums; font-feature-settings:"tnum";
+            font-weight:700; transition: color .2s ease, text-shadow .2s ease; }
+  .live b.bump { color:#c9ffe4; text-shadow:0 0 12px rgba(91,224,160,.6); }
+  .livedot { display:inline-block; width:7px; height:7px; border-radius:50%;
+             background:#5be0a0; box-shadow:0 0 10px #5be0a0; margin-right:7px;
+             vertical-align:middle; animation: livepulse 1.7s ease-in-out infinite; }
+  @keyframes livepulse { 0%,100% { opacity:.35; transform:scale(.8); }
+                         50%     { opacity:1;   transform:scale(1); } }
+  /* Narrow windows: reclaim the gutters so the 62px timer still fits the card. */
+  @media (max-width: 420px) {
+    body { padding: 16px; }
+    .card { padding: 30px 22px; border-radius: 18px; }
+    .timer { font-size: min(62px, 16vw); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .livedot { animation: none; opacity: 1; }
+    button, .seg button, .live b { transition: none; }
+    button:active { transform: none; }
+    .live b { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">Internet&nbsp;Fast</div>
+    <div class="title" id="headline">Loading…</div>
+    <div class="sub" id="subline">Reclaim your attention. Block the whole computer's internet for a set time.</div>
+
+    <div class="timerlabel" id="timerlabel">&nbsp;</div>
+    <div class="timer idle" id="timer">--:--:--</div>
+    <div class="pill" id="statuspill"><span class="dot off"></span>Checking status…</div>
+
+    <!-- IDLE: pick a path, then start -->
+    <div id="idle" style="display:none">
+      <div class="seg" role="tablist" aria-label="Ban mode">
+        <button type="button" id="tabTotal" role="tab" aria-selected="true"  aria-controls="paneTotal">Cut everything</button>
+        <button type="button" id="tabAllow" role="tab" aria-selected="false" aria-controls="paneAllow">Keep a few open</button>
+      </div>
+
+      <!-- total ban -->
+      <div id="paneTotal" role="tabpanel" aria-labelledby="tabTotal">
+        <div class="ledger">
+          <section>
+            <h4>Stays up</h4>
+            <ul class="keep"><li class="none">Nothing. This is the whole machine.</li></ul>
+          </section>
+          <section>
+            <h4>Goes dark</h4>
+            <ul class="dark" id="ledgerDarkTotal"></ul>
+          </section>
+        </div>
+        <div class="endsat" id="endsTotal"></div>
+        <div class="row">
+          <select id="duration">
+            <option value="3600">1 hour</option>
+            <option value="14400">4 hours</option>
+            <option value="28800">8 hours</option>
+            <option value="43200">12 hours</option>
+            <option value="86400" selected>24 hours</option>
+            <option value="172800">48 hours</option>
+          </select>
+          <button class="danger" id="startBtn">Start the fast</button>
+        </div>
+        <div class="tryshort">First time? Try a short one before you trust it with a day.</div>
+        <div class="hint">Once started, a secret number (0–99) is generated and hidden.
+          The only early exit is to guess it — otherwise wait out the clock.</div>
+      </div>
+
+      <!-- allowlist ban -->
+      <div id="paneAllow" role="tabpanel" aria-labelledby="tabAllow" style="display:none">
+        <div class="fieldlabel">Up to three stay reachable</div>
+
+        <div class="dfield" id="df0">
+          <input type="text" id="d0" inputmode="url" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" placeholder="the one you actually need">
+          <span class="dmark" id="dm0"></span>
+        </div>
+        <div class="dnote" id="dn0">&nbsp;</div>
+
+        <div class="dfield" id="df1">
+          <input type="text" id="d1" inputmode="url" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" placeholder="optional">
+          <span class="dmark" id="dm1"></span>
+        </div>
+        <div class="dnote" id="dn1">&nbsp;</div>
+
+        <div class="dfield" id="df2">
+          <input type="text" id="d2" inputmode="url" spellcheck="false" autocomplete="off"
+                 autocapitalize="off" autocorrect="off" placeholder="optional">
+          <span class="dmark" id="dm2"></span>
+        </div>
+        <div class="dnote" id="dn2">&nbsp;</div>
+
+        <div class="ledger">
+          <section>
+            <h4>Stays up</h4>
+            <ul class="keep" id="ledgerKeep"></ul>
+          </section>
+          <section class="partial">
+            <h4>&hellip; but only partly</h4>
+            <ul id="ledgerPartial"></ul>
+          </section>
+          <section>
+            <h4>Goes dark</h4>
+            <ul class="dark" id="ledgerDark"></ul>
+          </section>
+        </div>
+        <div class="endsat" id="endsAllow"></div>
+
+        <div class="row">
+          <select id="durationAllow">
+            <option value="3600">1 hour</option>
+            <option value="14400">4 hours</option>
+            <option value="28800">8 hours</option>
+            <option value="43200">12 hours</option>
+            <option value="86400" selected>24 hours</option>
+            <option value="172800">48 hours</option>
+          </select>
+          <button class="danger" id="startAllowBtn">Cut everything else</button>
+        </div>
+        <div class="tryshort">First time? Try a short one before you trust it with a day.</div>
+        <div class="hint">A secret number (0–99) is generated and hidden the moment this starts.
+          Guessing it is the only early exit. Set this while the choice is still yours.</div>
+      </div>
+    </div>
+
+    <!-- LOCKED: guess the secret number to unlock early -->
+    <div id="locked" style="display:none">
+      <div class="banner" id="scramble" style="display:none"></div>
+
+      <div class="keepbox" id="keepbox" style="display:none">
+        <div class="timerlabel" id="keepLabel">Still reachable</div>
+        <div class="chips" id="keepChips"></div>
+        <div class="live" id="liveRow"><span class="livedot"></span><b id="cResolved">0</b>
+          <span id="liveText">addresses cleared through the firewall — it keeps following these sites as they move.</span></div>
+      </div>
+
+      <div class="row">
+        <input type="number" id="guess" min="0" max="99" placeholder="Guess the secret number (0–99)">
+        <button class="primary" id="unlockBtn">Attempt unlock</button>
+      </div>
+      <div class="counters">
+        <div class="stat"><b id="cWrong">0</b><span>wrong guesses</span></div>
+        <div class="stat"><b id="cUntil">–</b><span>until it scrambles</span></div>
+        <div class="stat"><b id="cRegen">0</b><span>scrambles</span></div>
+      </div>
+      <div class="hint" id="thresholdLine">&nbsp;</div>
+    </div>
+
+    <div class="msg" id="msg">&nbsp;</div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let cd = 0; // client-side cooldown seconds remaining
+
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = String(Math.floor(sec/3600)).padStart(2,'0');
+  const m = String(Math.floor((sec%3600)/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  return `${h}:${m}:${s}`;
+}
+
+async function api(path, body) {
+  const opt = { method: body ? 'POST':'GET', headers:{'Content-Type':'application/json'} };
+  if (body) opt.body = JSON.stringify(body);
+  const r = await fetch(path, opt);
+  return r.json();
+}
+
+/* ---- domain normalisation + validation ------------------------------- */
+const LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+function normalizeDomain(raw) {
+  let s = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (!s) return '';
+  s = s.replace(/^[a-z][a-z0-9+.\-]*:\/\//, '');  // scheme://
+  s = s.replace(/^\/+/, '');                      // stray leading slashes
+  s = s.replace(/^[^/@]*@/, '');                  // user:pass@
+  s = s.split(/[/?#\\]/)[0];                      // path / query / fragment
+  s = s.replace(/:\d*$/, '');                     // :port
+  try {                                           // let the browser do IDNA -> punycode
+    const h = new URL('http://' + s).hostname;
+    if (h) s = h;
+  } catch (e) { /* keep the hand-parsed form; isDomain() will judge it */ }
+  s = s.replace(/^www\./, '');                    // www.
+  s = s.replace(/\.+$/, '');                      // trailing dot(s)
+  return s;
+}
+
+function isDomain(d) {
+  if (!d || d.length > 253) return false;
+  const parts = d.split('.');
+  if (parts.length < 2) return false;
+  for (const p of parts) if (!LABEL_RE.test(p)) return false;
+  const tld = parts[parts.length - 1];
+  return /^[a-z]{2,}$/.test(tld) || /^xn--[a-z0-9-]{2,}$/.test(tld);
+}
+
+/* Read all three fields -> per-row verdicts + the accepted list. */
+function readDomains() {
+  const rows = [];
+  const seen = new Set();
+  for (let i = 0; i < 3; i++) {
+    const raw = $('d' + i).value;
+    const d = normalizeDomain(raw);
+    let state = 'empty', note = '';
+    if (raw.trim() === '') {
+      state = 'empty';
+    } else if (!isDomain(d)) {
+      state = 'bad';
+      note = "That isn't a domain yet.";
+    } else if (seen.has(d)) {
+      // Not an error: the daemon de-duplicates anyway, and making someone hunt
+      // a red mark to delete a field that is a semantic no-op is exactly the
+      // wrong thing to do to a person who is about to lose an hour.
+      state = 'dup';
+      note = 'already covered above';
+    } else {
+      state = 'ok';
+      seen.add(d);
+      // M7: keep the user's own spelling on screen. Silently replacing
+      // мойбанк.рф with xn--80abxggjd.xn--p1ai at the point of no return means
+      // they read back machine gibberish where their bank should be. The
+      // punycode is what goes on the wire; the note stays visible for as long
+      // as the two differ, instead of erasing itself once the field is tidied.
+      note = (d === raw.trim().toLowerCase()) ? '' : 'sent as ' + d;
+    }
+    rows.push({ i, raw, domain: d, state, note });
+  }
+  return { rows, list: rows.filter(r => r.state === 'ok').map(r => r.domain) };
+}
+
+function paintDomains() {
+  const { rows, list } = readDomains();
+  let broken = 0;
+  for (const r of rows) {
+    const f = $('df' + r.i), m = $('dm' + r.i), n = $('dn' + r.i);
+    f.className = 'dfield' + (r.state === 'empty' ? '' : ' ' + r.state);
+    m.textContent = (r.state === 'ok' || r.state === 'dup') ? '✓'
+                  : (r.state === 'bad' ? '✕' : '');
+    n.textContent = r.note || ' ';
+    n.className = 'dnote' + (r.state === 'empty' ? '' : ' ' + r.state);
+    if (r.state === 'bad') broken++;
+  }
+  paintLedger(list, broken);
+  return { list, broken };
+}
+
+function li(html, cls) {
+  const el = document.createElement('li');
+  if (cls) el.className = cls;
+  el.innerHTML = html;
+  return el;
+}
+/* "ends 09:14 tomorrow" is what someone planning around a ban needs; a
+   ticking 23:05:21 is only useful to someone waiting it out. */
+function endsAt(seconds) {
+  if (!seconds || seconds <= 0) return '';
+  const end = new Date(Date.now() + seconds * 1000);
+  const now = new Date();
+  const hhmm = end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const sameDay = end.toDateString() === now.toDateString();
+  const tomorrow = new Date(now.getTime() + 86400000).toDateString() === end.toDateString();
+  const when = sameDay ? 'today' : (tomorrow ? 'tomorrow'
+             : end.toLocaleDateString([], { weekday: 'long' }));
+  return 'Ends at ' + hhmm + ' ' + when + '.';
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function paintLedger(list, broken) {
+  const keep = $('ledgerKeep'), dark = $('ledgerDark');
+  keep.textContent = ''; dark.textContent = '';
+
+  if (list.length === 0) {
+    keep.appendChild(li('Nothing yet. An empty list is a total blackout — that is allowed, and it is the same as the other path.', 'none'));
+  } else {
+    for (const d of list) keep.appendChild(li(esc(d) + ' <em>and its subdomains</em>'));
+  }
+
+  const human = $('durationAllow').selectedOptions[0].textContent;
+  const partial = $('ledgerPartial');
+  partial.textContent = '';
+  if (list.length) {
+    partial.appendChild(li('Sites pull their images, scripts and sign-in from other domains. '
+      + 'Those are not on your list, so pages here may load broken, or refuse to log you in.'));
+    partial.appendChild(li('Three names is rarely enough for one site. '
+      + '<em style="color:#c8d2e8">Gmail alone needs four.</em>'));
+    partial.appendChild(li('You cannot add anything once this starts.'));
+  } else {
+    partial.appendChild(li('Nothing is being kept open, so there is nothing to load partially.', 'none'));
+  }
+  dark.appendChild(li('Everything else on this Mac — every other site, every app, every browser.'));
+  dark.appendChild(li('For <em style="color:#c8d2e8">' + esc(human) + '</em>, starting the second you press it.'));
+  dark.appendChild(li('No undo, no off switch. The hidden number is the only early exit.'));
+  if (broken > 0) {
+    dark.appendChild(li(broken === 1 ? 'One entry above is not a domain yet — fix it or clear it.'
+                                     : broken + ' entries above are not domains yet — fix them or clear them.'));
+  }
+  const ends = $('endsAllow');
+  if (ends) ends.textContent = endsAt(parseInt($('durationAllow').value, 10));
+
+  const btn = $('startAllowBtn');
+  btn.disabled = broken > 0;
+  btn.textContent = broken > 0 ? 'Check the entries above' : 'Cut everything else';
+}
+
+function paintTotalLedger() {
+  const dark = $('ledgerDarkTotal');
+  if (!dark) return;
+  const human = $('duration').selectedOptions[0].textContent;
+  dark.textContent = '';
+  // The harsher path must not disclose less than the gentler one.
+  dark.appendChild(li('The web, mail, messages, sync, VPNs — every app on this Mac, not just the browser.'));
+  dark.appendChild(li('For <em style="color:#c8d2e8">' + esc(human) + '</em>, starting the second you press it.'));
+  dark.appendChild(li('No undo, no off switch. The hidden number is the only early exit.'));
+  $('endsTotal').textContent = endsAt(parseInt($('duration').value, 10));
+}
+
+/* ---- idle mode switch ------------------------------------------------- */
+let idleMode = 'total';
+
+function setIdleMode(mode) {
+  idleMode = mode;
+  const allow = mode === 'allow';
+  $('tabTotal').setAttribute('aria-selected', String(!allow));
+  $('tabAllow').setAttribute('aria-selected', String(allow));
+  $('paneTotal').style.display = allow ? 'none' : 'block';
+  $('paneAllow').style.display = allow ? 'block' : 'none';
+  syncIdleCopy();
+  if (allow) paintDomains(); else paintTotalLedger();
+}
+
+function syncIdleCopy() {
+  $('subline').textContent = idleMode === 'allow'
+    ? 'Name up to three places you still need. Everything else on this Mac goes dark until the timer runs out.'
+    : "Reclaim your attention. Block the whole computer's internet for a set time.";
+}
+
+$('tabTotal').onclick = () => setIdleMode('total');
+$('tabAllow').onclick = () => setIdleMode('allow');
+
+for (let i = 0; i < 3; i++) {
+  const el = $('d' + i);
+  el.addEventListener('input', paintDomains);
+  el.addEventListener('blur', () => {
+    // Tidy the entry (strip scheme, path, port, www.) but do NOT replace the
+    // user's own spelling with punycode: reading back xn--80abxggjd.xn--p1ai
+    // where you typed your bank's name, at the point of no return, is worse
+    // than the tidying is worth. The "sent as …" note carries the wire form.
+    const d = normalizeDomain(el.value);
+    if (d && isDomain(d) && /^[\x00-\x7F]*$/.test(el.value)) el.value = d;
+    paintDomains();
+  });
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.blur(); });
+}
+$('durationAllow').addEventListener('change', paintDomains);
+$('duration').addEventListener('change', paintTotalLedger);
+
+/* ---- render ----------------------------------------------------------- */
+let lastResolved = null;
+
+function render(s) {
+  const locked = s.locked;
+  $('idle').style.display   = locked ? 'none' : 'block';
+  $('locked').style.display = locked ? 'block' : 'none';
+
+  if (locked) {
+    const mode  = s.mode === 'allow' ? 'allow' : 'total';
+    const allow = Array.isArray(s.allow) ? s.allow : [];
+    const kept  = mode === 'allow' && allow.length > 0;
+
+    $('headline').textContent = kept ? 'Everything else is banned' : 'Internet is banned';
+    $('subline').textContent  = kept
+      ? 'Only the sites below still answer. The rest of the connection returns when the timer hits zero.'
+      : (s.fellBack
+         ? 'Keeping your sites open did not work, so nothing is reachable. The connection returns when the timer hits zero.'
+         : 'Step away from the screen. The connection returns automatically when the timer hits zero.');
+    $('timerlabel').style.display = '';
+    $('timer').style.display = '';
+    $('timerlabel').textContent = 'Time remaining';
+    $('timer').className = 'timer locked' + (stale ? ' frozen' : '');
+    $('timer').textContent = fmt(s.remaining);
+    $('statuspill').innerHTML = '<span class="dot on"></span>' + (kept
+      ? 'Locked — ' + allow.length + (allow.length === 1 ? ' site reachable' : ' sites reachable') + ', nothing else'
+      : 'Locked — all internet blocked');
+
+    renderKeepbox(mode, allow, s.allowResolved);
+
+    $('cWrong').textContent = s.wrongTotal;
+    $('cUntil').textContent = s.untilRegen;
+    $('cRegen').textContent = s.regenCount;
+    $('thresholdLine').textContent = s.punishThreshold
+      ? `Guess wrong more than ${s.punishThreshold} times and the secret scrambles — wiping your progress.`
+      : ' ';
+    if (s.fellBack) {
+      // The daemon could not deliver the allowlist and fell back to cutting
+      // everything. Saying so is the whole point of the flag: the user asked
+      // for something specific and did not get it.
+      showScramble('Keeping your sites open failed, so this is a total blackout — '
+                 + 'nothing is reachable. The timer and the hidden number are unchanged.');
+    } else if (s.lastResult === 'scrambled' && s.regenCount > 0) {
+      showScramble('The secret number scrambled after too many wrong guesses. Progress wiped — start over.');
+    } else {
+      hideScramble();
+    }
+  } else {
+    lastResolved = null;
+    $('headline').textContent = 'You are free to connect';
+    syncIdleCopy();
+    $('timerlabel').style.display = 'none';
+    $('timer').style.display = 'none';
+    $('timer').className = 'timer idle';
+    $('timer').textContent = '00:00:00';
+    $('statuspill').innerHTML = '<span class="dot off"></span>Unlocked — internet available';
+  }
+  applyCooldown();
+}
+
+function renderKeepbox(mode, allow, resolved) {
+  const box = $('keepbox');
+  if (mode !== 'allow') { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+
+  $('keepLabel').textContent = allow.length ? 'Still reachable' : 'Your keep-list';
+  const chips = $('keepChips');
+  const want = allow.length ? allow.join(' ') : 'none';
+  if (chips.dataset.key !== want) {
+    chips.dataset.key = want;
+    chips.textContent = '';
+    if (!allow.length) {
+      const c = document.createElement('span');
+      c.className = 'chip none';
+      c.textContent = 'Empty — so nothing is reachable';
+      chips.appendChild(c);
+    } else {
+      for (const d of allow) {
+        const c = document.createElement('span');
+        c.className = 'chip';
+        c.textContent = d;
+        chips.appendChild(c);
+      }
+    }
+  }
+
+  const n = Number(resolved) || 0;
+  const b = $('cResolved');
+  $('liveRow').style.display = allow.length ? 'block' : 'none';
+  if (lastResolved !== n) { b.textContent = n; lastResolved = n; }
+  // Say what this number IS. It is the size of the allow table: evidence that
+  // the allowlist has entries and is tracking these sites as they move. It is
+  // NOT a measurement that anything is being blocked, and it must not be
+  // dressed up as a health light.
+  $('liveText').textContent = (n === 1 ? 'address' : 'addresses')
+    + ' currently permitted — the list follows these sites as they move.';
+}
+
+/* C3. When the daemon stops answering, everything on this screen becomes a
+   claim we cannot check: the countdown is decremented from our own DOM text,
+   the chips are a memory, and the permitted-address count is a number from
+   the past. A screen that keeps performing after it has lost contact is
+   lying confidently, which is the one thing this app must never do. */
+let stale = false;
+function setStale(on) {
+  if (stale === on) return;
+  stale = on;
+  document.body.classList.toggle('stale', on);
+  if (on) {
+    $('timer').classList.add('frozen');       // stops the local tick
+    $('liveRow').style.display = 'none';
+    showScramble('Lost contact with the blocker. Everything below is the last '
+               + 'thing it told us and may no longer be true — including the '
+               + 'countdown, which has stopped.');
+  } else {
+    $('timer').classList.remove('frozen');
+    hideScramble();
+  }
+}
+
+function showScramble(t) { const b = $('scramble'); b.textContent = t; b.style.display = 'block'; }
+function hideScramble() { $('scramble').style.display = 'none'; }
+
+function applyCooldown() {
+  const btn = $('unlockBtn');
+  if (cd > 0) {
+    btn.disabled = true;
+    btn.textContent = `Wait ${cd}s…`;
+  } else {
+    btn.disabled = false;
+    btn.textContent = 'Attempt unlock';
+  }
+}
+
+async function refresh() {
+  try {
+    const s = await api('/api/status');
+    setStale(false);
+    render(s);
+    if (s.cooldownRemaining > cd) cd = s.cooldownRemaining;
+    return s;
+  } catch (e) {
+    $('statuspill').innerHTML = '<span class="dot warn"></span>Not responding';
+    setStale(true);
+    return null;
+  }
+}
+
+$('startBtn').onclick = async () => {
+  const dur = parseInt($('duration').value, 10);
+  const human = $('duration').selectedOptions[0].textContent;
+  if (!confirm(`Ban ALL internet on this Mac for ${human}?\n\nYou will need to guess a hidden number (0–99) to unlock early.`)) {
+    setMsg('Cancelled — nothing started.', '');
+    return;
+  }
+  setMsg('Locking…', '');
+  await commit({ mode: 'total', durationSeconds: dur, allow: [] });
+};
+
+$('startAllowBtn').onclick = async () => {
+  const { list, broken } = paintDomains();
+  if (broken > 0) { setMsg('One of those entries is not a domain yet.', 'err'); return; }
+  const dur = parseInt($('durationAllow').value, 10);
+  const human = $('durationAllow').selectedOptions[0].textContent;
+  const ask = list.length
+    ? `Keep ${list.join(', ')} reachable and cut everything else on this Mac for ${human}?\n\n`
+      + `Nothing else answers — no other site, no other app.\n`
+      + `You will need to guess a hidden number (0–99) to unlock early.`
+    : `Your keep-list is empty, so this bans ALL internet on this Mac for ${human}.\n\n`
+      + `You will need to guess a hidden number (0–99) to unlock early.`;
+  if (!confirm(ask)) {
+    setMsg('Cancelled — nothing started.', '');
+    return;
+  }
+  setMsg('Locking…', '');
+  await commit({ mode: 'allow', durationSeconds: dur, allow: list });
+};
+
+/* One place where a ban is actually committed.
+
+   Two rules live here. First, a POST that fails must never leave the screen
+   claiming a ban is up: someone who walks away believing they committed, when
+   nothing is blocked, is this app's worst possible failure. Second, the
+   confirmation describes the status we got BACK, not the request we sent —
+   the daemon can legitimately give you something other than what you asked
+   for (an unusable resolver turns an allowlist into a total blackout), and
+   reporting our own intent as fact is how the screen ends up lying. */
+async function commit(body) {
+  let posted = null;
+  try {
+    posted = await api('/api/lock', body);
+  } catch (e) {
+    setMsg('Could not reach the blocker — nothing was started.', 'err');
+    await refresh();
+    return;
+  }
+  const s = (await refresh()) || posted;
+  if (!s || !s.locked) {
+    setMsg('The blocker did not start. Nothing is blocked.', 'err');
+    return;
+  }
+  if (s.fellBack) {
+    setMsg('Locked — but keeping your sites open failed, so nothing is reachable.', 'err');
+  } else if (s.mode === 'allow' && (s.allow || []).length) {
+    setMsg('Locked. Only ' + s.allow.join(', ') + ' still answers.', 'ok');
+  } else {
+    setMsg('Locked. Go do something offline.', 'ok');
+  }
+}
+
+$('unlockBtn').onclick = async () => {
+  const v = $('guess').value.trim();
+  if (v === '' || isNaN(v) || v < 0 || v > 99) { setMsg('Enter a number from 0 to 99.', 'err'); return; }
+  let r;
+  try {
+    r = await api('/api/unlock', { guess: parseInt(v,10) });
+  } catch (e) {
+    setMsg('Could not reach the blocker — that guess was not counted.', 'err');
+    await refresh();
+    return;
+  }
+  if (r.ok && r.result === 'correct') {
+    setMsg('Correct! Internet restored.', 'ok');
+  } else if (r.result === 'cooldown') {
+    cd = r.cooldownRemaining || cd; setMsg('Slow down — cooling off.', 'err');
+  } else if (r.result === 'scrambled') {
+    cd = r.cooldownRemaining || 0; setMsg('Too many misses — the number just scrambled.', 'err');
+    $('guess').value = '';
+  } else {
+    cd = r.cooldownRemaining || 0; setMsg('Wrong number. Try again.', 'err');
+    $('guess').value = '';
+  }
+  await refresh();
+};
+
+$('guess').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('unlockBtn').click(); });
+
+let msgTimer = null;
+function setMsg(text, kind) {
+  const m = $('msg');
+  m.textContent = text || ' ';
+  m.className = 'msg ' + (kind || '');
+  if (msgTimer) clearTimeout(msgTimer);
+  if (kind === 'ok') msgTimer = setTimeout(() => { m.textContent=' '; m.className='msg'; }, 4000);
+}
+
+// tick every second: local countdown + cooldown, poll server every 2s
+let ticks = 0;
+setInterval(() => {
+  if (cd > 0) { cd--; applyCooldown(); }
+  const t = $('timer');
+  if (t.classList.contains('locked') && !t.classList.contains('frozen')) {
+    const parts = t.textContent.split(':').map(Number);
+    let secs = parts[0]*3600 + parts[1]*60 + parts[2] - 1;
+    if (secs <= 0) { refresh(); } else { t.textContent = fmt(secs); }
+  }
+  if (ticks++ % 2 === 0) refresh();
+}, 1000);
+
+setIdleMode('total');
+paintTotalLedger();
+refresh();
+</script>
+</body>
+</html>
