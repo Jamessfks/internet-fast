@@ -3,8 +3,8 @@
  "tool": "tools/leaktest.sh",
  "mode": "dry-run",
  "verdict": "HOLDS_WITH_GAPS",
- "startedAt": "2026-08-25T09:59:39-0400",
- "finishedAt": "2026-08-25T09:59:40-0400",
+ "startedAt": "2026-08-25T10:02:59-0400",
+ "finishedAt": "2026-08-25T10:03:00-0400",
  "windowSeconds": 90,
  "host": "Jamess-MacBook-Pro.local",
  "os": "macOS 15.6.1",
@@ -92,7 +92,7 @@
     "servers": "Empty"
    }
   ],
-  "restoreScript": "/var/folders/xz/dbqb8jk55p3ftffq3znjr20c0000gn/T//leaktest-dry.RxOiMo/restore.sh"
+  "restoreScript": "/var/folders/xz/dbqb8jk55p3ftffq3znjr20c0000gn/T//leaktest-dry.dkHAKM/restore.sh"
  },
  "summary": {
   "total": 2,

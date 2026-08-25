@@ -81,6 +81,13 @@ ifprobe() {
 }
 ```
 
+Two of the checks shell out to `sudo`. Prime the credential cache first so it
+never prompts in the middle of a run:
+
+```sh
+sudo -v
+```
+
 `ifprobe` prints one line per check and returns 0 only if every line says `ok`.
 A clean run looks exactly like this:
 
@@ -98,6 +105,30 @@ A clean run looks exactly like this:
   ok    daemon says locked                 1
   ---- 11 ok, 0 FAIL
 ```
+
+Sanity-check the checker before you trust it. Run `ifprobe` **now**, with no ban
+active. It must look like this — every `blocked:` line failing is the proof that
+those lines can tell the difference, and therefore that a clean run later means
+something:
+
+```
+  FAIL  blocked: name resolves?            got 1 want 0
+  FAIL  blocked: tcp 443                   got 0 want 1
+  FAIL  blocked: tcp 80                    got 0 want 1
+  FAIL  blocked: raw ip, no dns            got 0 want 1
+  FAIL  blocked: public resolver           got 1 want 0
+  ok    allowed: name resolves?            1
+  ok    allowed: tcp 443                   0
+  ok    allowed: real http fetch           1
+  FAIL  resolver is ours                   got 1.1.1.1 want 127.0.0.1
+  FAIL  pf is on                           got 0 want 1
+  FAIL  daemon says locked                 got 0 want 1
+  ---- 3 ok, 8 FAIL
+```
+
+(The `resolver is ours` line will show whatever your own resolver is.) If any
+`blocked:` line says `ok` **before** you start a ban, that check is broken —
+fix it, because it would say `ok` under a ban too.
 
 ### 0.4 Capture a raw IP before you go offline
 

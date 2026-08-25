@@ -130,3 +130,52 @@ Likewise `_reseed_tables()` uses `table_add`, never `table_replace`, because it 
 while dnsguard is live and a replace computed from a snapshot loses concurrent
 inserts. `_seed_tables()` (ban start, guard not yet running) is the one place
 replace is correct.
+
+## The verification harness (`tools/leaktest.sh`)
+
+Landed after the main commit. 2237 lines, `bash -n` and shellcheck clean, with a
+full dry-run trace in `tools/leaktest-results.dryrun.json`. **Never executed as
+root**, like everything else here.
+
+Two modes need no root and are worth running first:
+
+```sh
+sh tools/leaktest.sh --self-test    # runs the probe matrix against the open
+                                    # internet; every "blocked" host SHOULD be
+                                    # reachable, so it proves the probes work
+sh tools/leaktest.sh --emit DIR     # writes the generated helpers for review
+```
+
+Design points that matter if you change it:
+
+- It **cannot engage the 0-99 lock.** It imports `allowlist.py` and `dnsguard.py`
+  directly and drives pf itself, never calling `POST /api/lock`, so a test can
+  never leave you locked out. It refuses to run if a real ban is up, checked
+  against both the API and `state.json`.
+- Teardown is four layers established before the first mutation: an on-disk
+  `restore.sh`, a LaunchDaemon plist installed-but-not-bootstrapped (the only
+  layer covering a reboot, which matters because DNS settings persist across one
+  while pf does not), a detached watchdog in its own session, and a trap.
+  Watchdog testing found a real hole — `kill -9 -<pgid>` killed it and nothing
+  restored — fixed with `os.setsid()` and retested.
+- The self-test caught a trap worth knowing about: **14 of 35 probe hosts do not
+  speak QUIC at all**, so a UDP/443 probe would have scored them PASS under a ban
+  for the wrong reason. They are excluded explicitly.
+- The off-path DNS probe picks its public resolver at runtime rather than
+  hardcoding one, because this machine has Wi-Fi DNS hand-set to `1.1.1.1` — which
+  is an *allowed* upstream during a ban and would have passed for the wrong reason.
+
+Before a live run, note:
+
+1. **The installed daemon is still pre-feature.** `/api/status` has no `mode`
+   field. Reinstall before testing anything real.
+2. Tailscale and a VPN service are present on this machine; both will drop and may
+   need reconnecting afterwards.
+3. It refuses to run if foreign pf anchors are present (Little Snitch, Murus).
+4. Over SSH you will lose the session at `pfctl -F states`; it refuses without
+   `--allow-ssh`.
+5. No IPv6 on this machine, so v6 coverage is gated to skipped rather than
+   reported as green.
+6. In test mode the harness owns enforcement, so the daemon-kill probe proves less
+   than it appears to. `tools/leaktest-manual.md` re-tests it properly under a real
+   ban, along with reboot, sleep/wake and VPN.

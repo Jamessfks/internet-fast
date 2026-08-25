@@ -712,7 +712,12 @@ class DNSGuard(object):
             return list(self._allowed)
 
     def set_upstreams(self, resolvers):
-        """Resolvers captured BEFORE /etc/resolv.conf was hijacked."""
+        """Resolvers captured BEFORE the system resolver was repointed at us.
+
+        Not /etc/resolv.conf: macOS does not consult that file for resolution.
+        The daemon repoints DNS through `networksetup`, which is the mechanism
+        that actually takes effect.
+        """
         clean = []
         for r in (resolvers or []):
             try:

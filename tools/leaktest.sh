@@ -889,6 +889,10 @@ with open(tmp, "w") as f:
     json.dump(doc, f, indent=1)
     f.write("\n")
 os.replace(tmp, out_path)
+# The harness runs under umask 077 so its workdir (which holds the machine's
+# DNS configuration) is private. The report is meant to be read and committed,
+# so widen just this file.
+os.chmod(out_path, 0o644)
 
 # ---- operator-facing table -------------------------------------------------
 # Printed wide-but-plain: it will be read on a machine with no internet, in
@@ -1582,7 +1586,10 @@ install_safety_net() {
     trap 'teardown trap-hup'  HUP
     ok "EXIT/INT/TERM/HUP trap installed"
 
-    echo $$ > "$LOCKFILE" 2>/dev/null || true
+    # Not in DRYRUN: a dry run must leave the filesystem exactly as it found it,
+    # and a stale lock here degrades the next real run into a "taking it over"
+    # warning path that should never be exercised by a no-op.
+    [ "$DRYRUN" = "1" ] || echo $$ > "$LOCKFILE" 2>/dev/null || true
 }
 
 # =============================================================================
